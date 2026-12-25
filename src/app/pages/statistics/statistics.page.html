@@ -1,0 +1,25 @@
+<ion-header><ion-toolbar><ion-title>{{'Auswertung' | t}}</ion-title></ion-toolbar></ion-header>
+<ion-content><ion-refresher slot="fixed" (ionRefresh)="refresh($event)"><ion-refresher-content></ion-refresher-content></ion-refresher><div class="page-wrap">
+  <div class="page-intro"><span class="eyebrow">{{'Verstehen, nicht bewerten' | t}}</span><h1>{{'Dein Überblick.' | t}}</h1><p>{{'Durchschnitte und Trends auf Basis deiner gespeicherten Werte.' | t}}</p></div>
+  <div class="glass-panel filter-fields">
+  <ion-item><ion-select [label]="'Zeitraum' | t" [cancelText]="'Abbrechen' | t" [(ngModel)]="period" (ionChange)="change()"><ion-select-option *ngFor="let p of periods" [value]="p.value">{{p.label | t}}</ion-select-option></ion-select></ion-item>
+  <ion-item><ion-select [label]="'Gerät' | t" [cancelText]="'Abbrechen' | t" [(ngModel)]="deviceId" (ionChange)="change()"><ion-select-option value="">{{'Alle Geräte' | t}}</ion-select-option><ion-select-option *ngFor="let d of devices" [value]="d.id">{{d.name}}</ion-select-option></ion-select></ion-item>
+  <ion-item><ion-select [label]="'Profil' | t" [cancelText]="'Abbrechen' | t" [(ngModel)]="profileId" (ionChange)="change()"><ion-select-option value="">{{'Alle Profile' | t}}</ion-select-option><ion-select-option *ngFor="let id of profiles" [value]="id">{{id}}</ion-select-option></ion-select></ion-item>
+  <div *ngIf="period === 'custom'"><ion-item><ion-input type="date" [label]="'Von' | t" [(ngModel)]="from" (ionChange)="change()"></ion-input></ion-item><ion-item><ion-input type="date" [label]="'Bis' | t" [(ngModel)]="to" (ionChange)="change()"></ion-input></ion-item></div>
+  </div>
+  <div *ngIf="!selected.length" class="empty-panel"><ion-icon name="stats-chart-outline" aria-hidden="true"></ion-icon><p>{{'Keine Messungen im ausgewählten Zeitraum.' | t}}</p></div>
+  <h2 class="section-title" *ngIf="selected.length">{{'Kennzahlen' | t}}</h2>
+  <div class="stats-grid" *ngIf="selected.length">
+    <ion-card *ngFor="let field of ['systolic','diastolic','pulse']" class="metric-card"><ion-card-content *ngIf="summary($any(field)) as s">
+      <span class="eyebrow">{{(field === 'systolic' ? 'SYSTOLISCH' : field === 'diastolic' ? 'DIASTOLISCH' : 'PULS') | t}}</span>
+      <div><strong class="value">{{s.average | number:'1.1-1':i18n.locale}}</strong><small>{{field === 'pulse' ? '/min' : 'mmHg'}}</small></div>
+      <p>{{'Min' | t}} {{s.min}} · {{'Max' | t}} {{s.max}}<br>{{s.count}} {{'Messungen' | t}}</p></ion-card-content></ion-card>
+  </div>
+  <ion-card *ngIf="selected.length" class="daily-card"><ion-card-header><ion-card-title>{{'Tageszeiten' | t}}</ion-card-title></ion-card-header><ion-card-content>
+    <div><ion-icon name="sunny-outline" aria-hidden="true"></ion-icon><span>{{'Morgens' | t}}</span><strong>SYS {{(timeOfDay('systolic',false)?.average | number:'1.1-1':i18n.locale) || '–'}} · DIA {{(timeOfDay('diastolic',false)?.average | number:'1.1-1':i18n.locale) || '–'}}</strong></div>
+    <div><ion-icon name="moon-outline" aria-hidden="true"></ion-icon><span>{{'Abends' | t}}</span><strong>SYS {{(timeOfDay('systolic',true)?.average | number:'1.1-1':i18n.locale) || '–'}} · DIA {{(timeOfDay('diastolic',true)?.average | number:'1.1-1':i18n.locale) || '–'}}</strong></div>
+  </ion-card-content></ion-card>
+  <h2 class="section-title" *ngIf="selected.length">{{'Verlauf' | t}}</h2>
+  <ion-card [hidden]="!selected.length"><ion-card-header><ion-card-title>{{'Blutdruck' | t}}</ion-card-title><ion-card-subtitle>{{'Systolisch & diastolisch' | t}}</ion-card-subtitle></ion-card-header><ion-card-content><div class="chart"><canvas #bpChart></canvas></div></ion-card-content></ion-card>
+  <ion-card [hidden]="!selected.length"><ion-card-header><ion-card-title>{{'Puls' | t}}</ion-card-title><ion-card-subtitle>{{'Schläge pro Minute' | t}}</ion-card-subtitle></ion-card-header><ion-card-content><div class="chart"><canvas #pulseChart></canvas></div></ion-card-content></ion-card>
+</div></ion-content>

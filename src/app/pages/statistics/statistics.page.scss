@@ -1,0 +1,22 @@
+.filter-fields { margin: 0 0 24px; padding: 2px 9px; ion-item:last-child { --inner-border-width: 0; } }
+.stats-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.metric-card {
+  margin: 0; background: linear-gradient(155deg,var(--app-surface-strong-glass),var(--app-surface));
+  ion-card-content { padding: 17px 14px; }
+  .eyebrow { font-size: .64rem; letter-spacing: .08em; }
+  .value { display: inline-block; font-size: clamp(1.65rem,6vw,2.4rem); margin: 11px 3px 4px 0; }
+  small { font-size: .7rem; color: var(--app-muted); }
+  p { color: var(--app-muted); line-height: 1.5; font-size: .78rem; margin-bottom: 0; }
+  &:nth-child(1) .value { color: var(--app-systolic); }
+  &:nth-child(2) .value { color: var(--app-diastolic); }
+  &:nth-child(3) .value { color: var(--app-pulse); }
+}
+.daily-card ion-card-content div { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding: 11px 0;
+  & + div { border-top: 1px solid var(--app-border); }
+  ion-icon { color: var(--ion-color-primary); font-size: 19px; }
+  span { color: var(--app-muted); }
+  strong { margin-left: auto; font-size: .84rem; color: var(--app-text); }
+}
+.chart { height: 245px; position: relative; }
+.empty-panel ion-icon { color: var(--ion-color-primary); font-size: 30px; }
+@media (max-width: 390px) { .stats-grid { gap: 5px; } .metric-card ion-card-content { padding: 13px 10px; } .metric-card .eyebrow { font-size: .58rem; } }

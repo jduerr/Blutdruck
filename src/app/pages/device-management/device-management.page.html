@@ -1,0 +1,7 @@
+<ion-header><ion-toolbar><ion-buttons slot="start"><ion-back-button defaultHref="/tabs/settings"></ion-back-button></ion-buttons><ion-title>{{'Geräte' | t}}</ion-title></ion-toolbar></ion-header>
+<ion-content><ion-refresher slot="fixed" (ionRefresh)="refresh($event)"><ion-refresher-content></ion-refresher-content></ion-refresher><div class="page-wrap"><p *ngIf="!devices.length">{{'Noch keine kompatiblen Geräte erkannt.' | t}}</p>
+<ion-card *ngFor="let d of devices"><ion-card-header><ion-card-title>{{d.name}}</ion-card-title><ion-card-subtitle>{{d.id}}</ion-card-subtitle></ion-card-header><ion-card-content>
+<ion-item><ion-input [label]="'Bezeichnung' | t" [(ngModel)]="d.alias"></ion-input></ion-item>
+<ion-item><ion-select [label]="'Profil' | t" [cancelText]="'Abbrechen' | t" [(ngModel)]="d.profileId"><ion-select-option [value]="null">{{'Nicht zugeordnet' | t}}</ion-select-option><ion-select-option *ngFor="let p of profiles" [value]="p.id">{{p.name}}</ion-select-option></ion-select></ion-item>
+<ion-button (click)="save(d)">{{'Speichern' | t}}</ion-button><ion-button fill="outline" color="danger" (click)="remove(d)">{{'Entfernen' | t}}</ion-button></ion-card-content></ion-card>
+<ion-button expand="block" (click)="bluetooth.search()">{{'Verbindung testen / suchen' | t}}</ion-button></div></ion-content>

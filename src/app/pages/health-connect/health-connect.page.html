@@ -1,0 +1,26 @@
+<ion-header><ion-toolbar><ion-buttons slot="start"><ion-back-button defaultHref="/tabs/settings"></ion-back-button></ion-buttons><ion-title>Health Connect</ion-title></ion-toolbar></ion-header>
+<ion-content><ion-refresher slot="fixed" (ionRefresh)="refresh($event)"><ion-refresher-content></ion-refresher-content></ion-refresher><div class="page-wrap">
+<ion-card><ion-card-content><p>{{'Verfügbar' | t}}: {{(available ? 'Ja' : 'Nein') | t}} · {{'Schreibrechte' | t}}: {{(authorized ? 'Ja' : 'Nein') | t}}</p>
+<p>{{'Nur Messungen des ausdrücklich gewählten Profils werden übertragen. Andere und nicht zugeordnete Messungen bleiben ausschließlich lokal.' | t}}</p>
+<ion-button (click)="authorize()" [disabled]="!available">{{'Berechtigungen anfordern' | t}}</ion-button>
+<ion-item><ion-select [label]="'Persönliches Profil' | t" [cancelText]="'Abbrechen' | t" [ngModel]="settings.value.healthProfileId" (ngModelChange)="select($event)">
+<ion-select-option [value]="null">{{'Kein Profil' | t}}</ion-select-option><ion-select-option *ngFor="let p of profiles" [value]="p.id">{{p.name}}</ion-select-option></ion-select></ion-item>
+<ion-item><ion-toggle [ngModel]="settings.value.healthEnabled" (ngModelChange)="enable($event)">{{'Automatische Synchronisierung' | t}}</ion-toggle></ion-item>
+<p>{{'Offene Einträge' | t}}: {{sync.pending$ | async}} · {{'Letzte Übertragung' | t}}: {{(sync.lastSync$ | async) | measurementDate}}</p>
+<ion-button (click)="run()" [disabled]="!available || !authorized || !settings.value.healthEnabled || syncing">{{'Jetzt synchronisieren' | t}}</ion-button>
+<p *ngIf="syncing && (activity.active$ | async) as progress; else finishedSync" role="status" aria-live="polite">{{progress.label}} <span *ngIf="progress.total">{{progress.current ?? 0}} / {{progress.total}}</span></p>
+<ng-template #finishedSync><p *ngIf="syncProgress" role="status">{{syncProgress}}</p></ng-template>
+<p>{{message}}</p></ion-card-content></ion-card>
+<ion-card><ion-card-header><ion-card-title>{{'Blutdruck importieren' | t}}</ion-card-title></ion-card-header><ion-card-content>
+<p>{{'Liest auf Knopfdruck Blutdruckwerte der letzten 30 Tage aus Health Connect und speichert sie lokal im gewählten Profil. Puls ist in diesen Datensätzen nicht enthalten. Bereits importierte Datensatz-IDs und Werte aus dieser App werden übersprungen; importierte Werte werden nicht zurückgeschrieben.' | t}}</p>
+<p>{{'Leserechte' | t}}: {{(readAuthorized ? 'Ja' : 'Nein') | t}}</p>
+<ion-button (click)="authorizeRead()" [disabled]="!available">{{'Leseberechtigung anfordern' | t}}</ion-button>
+<ion-item><ion-select [label]="'Zielprofil für Import' | t" [cancelText]="'Abbrechen' | t" [(ngModel)]="importProfileId">
+<ion-select-option *ngFor="let p of profiles" [value]="p.id">{{p.name}}</ion-select-option></ion-select></ion-item>
+<ion-button (click)="importRecent()" [disabled]="!available || !readAuthorized || !importProfileId || importing">{{'Letzte 30 Tage importieren' | t}}</ion-button>
+<p *ngIf="importProgress" role="status" aria-live="polite">{{importProgress}}</p>
+</ion-card-content></ion-card>
+<ion-card><ion-card-header><ion-card-title>Samsung Health</ion-card-title></ion-card-header><ion-card-content>
+<p>{{'Installiere bzw. aktiviere Health Connect. Erteile dieser App Schreibrechte für Blutdruck und Puls. Prüfe in Samsung Health, ob „Health Connect“ als Datenquelle freigegeben ist.' | t}}</p>
+<p>{{'Ein erfolgreicher Schreibvorgang bestätigt nur Health Connect, nicht die tatsächliche Anzeige in Samsung Health.' | t}}</p>
+</ion-card-content></ion-card></div></ion-content>

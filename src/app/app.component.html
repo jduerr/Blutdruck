@@ -1,0 +1,6 @@
+<ion-app><ion-router-outlet></ion-router-outlet>
+  <div class="activity-indicator" *ngIf="activity.active$ | async as active" role="status" aria-live="polite">
+    <span>{{active.label}}<ng-container *ngIf="active.total"> · {{active.current ?? 0}} / {{active.total}}</ng-container></span>
+    <ion-progress-bar [value]="active.total ? (active.current ?? 0) / active.total : undefined" [type]="active.total ? 'determinate' : 'indeterminate'"></ion-progress-bar>
+  </div>
+</ion-app>

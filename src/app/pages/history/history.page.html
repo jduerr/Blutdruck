@@ -1,0 +1,22 @@
+<ion-header><ion-toolbar><ion-title>{{'Historie' | t}}</ion-title><ion-buttons slot="end"><ion-button (click)="add()">{{'+ Erfassen' | t}}</ion-button></ion-buttons></ion-toolbar></ion-header>
+<ion-content><ion-refresher slot="fixed" (ionRefresh)="refresh($event)"><ion-refresher-content></ion-refresher-content></ion-refresher><div class="page-wrap">
+  <div class="page-intro"><span class="eyebrow">{{'Dein Verlauf' | t}}</span><h1>{{'Jede Messung zählt.' | t}}</h1><p>{{'Gespeichert auf deinem Gerät, jederzeit für dich verfügbar.' | t}}</p></div>
+  <details class="filter-panel"><summary><ion-icon name="options-outline" aria-hidden="true"></ion-icon>{{'Filter & Zeitraum' | t}}</summary>
+    <div class="filter-grid">
+    <ion-item><ion-label>{{'Gerät' | t}}</ion-label><ion-select [cancelText]="'Abbrechen' | t" [(ngModel)]="deviceId"><ion-select-option value="">{{'Alle' | t}}</ion-select-option><ion-select-option *ngFor="let d of devices" [value]="d.id">{{d.alias || d.name}}</ion-select-option></ion-select></ion-item>
+    <ion-item><ion-label>{{'Profil' | t}}</ion-label><ion-select [cancelText]="'Abbrechen' | t" [(ngModel)]="profileId"><ion-select-option value="">{{'Alle' | t}}</ion-select-option><ion-select-option *ngFor="let p of profiles" [value]="p.id">{{p.name}}</ion-select-option></ion-select></ion-item>
+    <ion-item><ion-label>Sync</ion-label><ion-select [cancelText]="'Abbrechen' | t" [(ngModel)]="status"><ion-select-option value="">{{'Alle' | t}}</ion-select-option><ion-select-option value="synced">{{'Synchronisiert' | t}}</ion-select-option><ion-select-option value="failed">{{'Fehler' | t}}</ion-select-option><ion-select-option value="disabled">{{'Nicht aktiv' | t}}</ion-select-option></ion-select></ion-item>
+    <ion-item><ion-input [label]="'Von' | t" type="date" [(ngModel)]="from"></ion-input></ion-item><ion-item><ion-input [label]="'Bis' | t" type="date" [(ngModel)]="to"></ion-input></ion-item>
+    </div>
+  </details>
+  <div class="history-actions"><span class="chip">{{filtered.length}} {{'sichtbar' | t}}</span><ion-button fill="outline" (click)="exportPdf()"><ion-icon slot="start" name="document-text-outline"></ion-icon>{{'PDF-Bericht' | t}}</ion-button></div>
+  <div *ngIf="!filtered.length" class="empty-panel"><ion-icon name="albums-outline" aria-hidden="true"></ion-icon><p>{{'Keine Messungen für diese Auswahl.' | t}}</p></div>
+  <div *ngFor="let group of groups" class="day-group"><h2 class="section-title">{{group.day}}</h2>
+    <ion-list class="glass-panel"><ion-item *ngFor="let m of group.items" [routerLink]="['/tabs/detail',m.id]" detail>
+      <ion-label><h3><span class="sys-value">{{m.systolic}}</span> <span>/</span> <span class="dia-value">{{m.diastolic}}</span> <small>mmHg</small><span class="pulse-mini">{{m.pulse ?? '–'}}<span *ngIf="m.pulse !== null"> /min</span></span></h3>
+      <p>{{m.timestamp | measurementDate}} · {{m.source === 'healthConnect' ? 'Health Connect' : m.source === 'manual' ? ('Manuell' | t) : (m.deviceName || 'SAMICO BP')}}</p>
+      <p>{{profileName(m.profileId)}} · Health Connect: {{syncStatus(m.bloodPressureSyncStatus)}}</p></ion-label>
+    </ion-item></ion-list>
+  </div>
+  <ion-button *ngIf="filtered.length >= limit" expand="block" fill="clear" (click)="limit = limit + 30">{{'Mehr laden' | t}}</ion-button>
+</div></ion-content>

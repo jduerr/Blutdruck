@@ -1,0 +1,5 @@
+<ion-header><ion-toolbar><ion-buttons slot="start"><ion-back-button defaultHref="/tabs/settings"></ion-back-button></ion-buttons><ion-title>{{'Diagnose' | t}}</ion-title></ion-toolbar></ion-header>
+<ion-content><ion-refresher slot="fixed" (ionRefresh)="refresh($event)"><ion-refresher-content></ion-refresher-content></ion-refresher><div class="page-wrap"><p>Bluetooth: {{bluetooth.labels[(bluetooth.status$ | async) || 'paused'] | t}}</p><p>{{'Diagnoseeinträge werden lokal begrenzt gespeichert (maximal 200); Kopieren teilt möglicherweise sensible Rohdaten.' | t}}</p>
+<ion-button (click)="copy()">{{'Log kopieren' | t}}</ion-button><ion-button fill="outline" (click)="diagnostic.clear()">{{'Log löschen' | t}}</ion-button>
+<ion-list><ion-item *ngFor="let e of diagnostic.entries$ | async"><ion-label class="ion-text-wrap">{{i18n.date(e.at,{dateStyle:'short',timeStyle:'medium'})}} · {{e.type | t}}<p>{{e.deviceId}} {{e.detail}}</p></ion-label></ion-item></ion-list>
+</div></ion-content>

@@ -1,0 +1,19 @@
+:host { display: block; height: 100%; }
+.activity-indicator {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: calc(69px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+  color: var(--app-text);
+  background: var(--app-surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 -4px 18px rgba(0,0,0,.15);
+  font-size: .78rem;
+  font-weight: 600;
+  text-align: center;
+  span { display: block; padding: 5px 12px; }
+  ion-progress-bar { --background: transparent; --progress-background: var(--ion-color-primary); height: 3px; }
+}

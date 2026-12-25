@@ -1,0 +1,6 @@
+<ion-header><ion-toolbar><ion-buttons slot="start"><ion-back-button defaultHref="/tabs/settings"></ion-back-button></ion-buttons><ion-title>{{'Profile' | t}}</ion-title><ion-buttons slot="end"><ion-button (click)="add()">{{'+ Neu' | t}}</ion-button></ion-buttons></ion-toolbar></ion-header>
+<ion-content><ion-refresher slot="fixed" (ionRefresh)="refresh($event)"><ion-refresher-content></ion-refresher-content></ion-refresher><div class="page-wrap"><p *ngIf="!profiles.length">{{'Noch keine Profile. Messungen bleiben ohne Zuordnung, bis ein Gerät einem Profil zugewiesen wird.' | t}}</p>
+<ion-card *ngFor="let p of profiles"><ion-card-content><ion-item><ion-input [label]="'Name' | t" [(ngModel)]="p.name"></ion-input></ion-item>
+<p *ngIf="p.isDefault">{{'Standardprofil (keine automatische Zuordnung unbekannter Geräte)' | t}}</p>
+<ion-button (click)="save(p)">{{'Speichern' | t}}</ion-button><ion-button fill="outline" (click)="setDefault(p)">{{'Als Standard' | t}}</ion-button><ion-button fill="outline" color="danger" (click)="remove(p)">{{'Löschen' | t}}</ion-button></ion-card-content></ion-card>
+</div></ion-content>

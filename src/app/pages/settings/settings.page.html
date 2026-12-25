@@ -1,0 +1,30 @@
+<ion-header><ion-toolbar><ion-title>{{'Einstellungen' | t}}</ion-title></ion-toolbar></ion-header>
+<ion-content><ion-refresher slot="fixed" (ionRefresh)="refresh($event)"><ion-refresher-content></ion-refresher-content></ion-refresher><div class="page-wrap">
+  <div class="page-intro"><span class="eyebrow">{{'Ganz nach deinem Rhythmus' | t}}</span><h1>{{'Deine Einstellungen.' | t}}</h1><p>{{'Verbindungen, Profile und Daten bleiben unter deiner Kontrolle.' | t}}</p></div>
+  <h2 class="section-title">Bluetooth</h2><ion-list class="glass-panel">
+    <ion-item><ion-toggle [ngModel]="settings.value.autoConnect" (ngModelChange)="set('autoConnect',$event)">{{'Automatische Verbindung' | t}}</ion-toggle></ion-item>
+    <ion-item><ion-toggle [ngModel]="settings.value.reconnect" (ngModelChange)="set('reconnect',$event)">{{'Wiederverbindung' | t}}</ion-toggle></ion-item>
+    <ion-item><ion-toggle [ngModel]="settings.value.knownOnly" (ngModelChange)="set('knownOnly',$event)">{{'Nur bekannte Geräte' | t}}</ion-toggle></ion-item>
+    <ion-item><ion-input type="number" [label]="'Scan-Intervall (Sekunden)' | t" [ngModel]="settings.value.scanIntervalSeconds" (ngModelChange)="settings.update({scanIntervalSeconds: +$event})"></ion-input></ion-item>
+    <ion-item routerLink="/tabs/devices" detail>{{'Bekannte Geräte' | t}}</ion-item><ion-item routerLink="/tabs/diagnostics" detail>{{'Bluetooth-Diagnose' | t}}</ion-item>
+  </ion-list>
+  <h2 class="section-title">{{'Benutzerprofile' | t}}</h2><ion-list class="glass-panel"><ion-item routerLink="/tabs/profiles" detail>{{'Profile verwalten' | t}}</ion-item></ion-list>
+  <h2 class="section-title">{{'Darstellung' | t}}</h2><ion-list class="glass-panel">
+  <ion-item><ion-select [label]="'Sprache' | t" [cancelText]="'Abbrechen' | t" [ngModel]="settings.value.language" (ngModelChange)="settings.update({language:$event})"><ion-select-option *ngFor="let language of languages" [value]="language.code">{{language.name}}</ion-select-option></ion-select></ion-item>
+  <ion-item><ion-select [label]="'Design' | t" [cancelText]="'Abbrechen' | t" [ngModel]="settings.value.theme" (ngModelChange)="settings.update({theme:$event})"><ion-select-option value="system">{{'System' | t}}</ion-select-option><ion-select-option value="light">{{'Hell' | t}}</ion-select-option><ion-select-option value="dark">{{'Dunkel' | t}}</ion-select-option></ion-select></ion-item>
+  <ion-item><ion-select [label]="'Statistik-Standardzeitraum' | t" [cancelText]="'Abbrechen' | t" [ngModel]="settings.value.period" (ngModelChange)="settings.update({period:$event})"><ion-select-option value="last3">{{'Letzte 3' | t}}</ion-select-option><ion-select-option value="last5">{{'Letzte 5' | t}}</ion-select-option><ion-select-option value="last10">{{'Letzte 10' | t}}</ion-select-option><ion-select-option value="today">{{'Heute' | t}}</ion-select-option><ion-select-option value="7d">{{'7 Tage' | t}}</ion-select-option><ion-select-option value="14d">{{'14 Tage' | t}}</ion-select-option><ion-select-option value="30d">{{'30 Tage' | t}}</ion-select-option><ion-select-option value="90d">{{'90 Tage' | t}}</ion-select-option><ion-select-option value="all">{{'Gesamt' | t}}</ion-select-option><ion-select-option value="custom">{{'Benutzerdefiniert' | t}}</ion-select-option></ion-select></ion-item>
+  <ion-item><ion-select [label]="'Datumsformat' | t" [cancelText]="'Abbrechen' | t" [ngModel]="settings.value.dateFormat" (ngModelChange)="settings.update({dateFormat:$event})"><ion-select-option value="dd.MM.yyyy">{{'Regional' | t}}</ion-select-option><ion-select-option value="yyyy-MM-dd">YYYY-MM-DD</ion-select-option></ion-select></ion-item>
+  <ion-item><ion-toggle [ngModel]="settings.value.hour24" (ngModelChange)="settings.update({hour24:$event})">{{'24-Stunden-Uhr' | t}}</ion-toggle></ion-item></ion-list>
+  <h2 class="section-title">Health Connect</h2><ion-list class="glass-panel"><ion-item routerLink="/tabs/health-connect" detail>{{'Synchronisation verwalten' | t}}</ion-item></ion-list>
+  <h2 class="section-title">{{'Daten & Export' | t}}</h2>
+  <ion-card class="export-card"><ion-card-content><span class="eyebrow">{{'DEIN BERICHT' | t}}</span><h3>{{'Messungen zum Mitnehmen.' | t}}</h3>
+    <p>{{'Erstelle einen übersichtlichen DIN-A4-Bericht mit Mittelwerten und Verlauf. Nur du entscheidest, wohin du ihn teilst.' | t}}</p>
+    <ion-button (click)="export('pdf')"><ion-icon slot="start" name="document-text-outline"></ion-icon>{{'PDF-Bericht erstellen' | t}}</ion-button>
+  </ion-card-content></ion-card>
+  <ion-list class="glass-panel"><ion-item>{{'Gespeicherte Messungen' | t}}: {{count}}</ion-item><ion-item>{{'SQLite-Dateigröße (geschätzt)' | t}}: {{storageBytes / 1024 | number:'1.0-1':i18n.locale}} KiB</ion-item></ion-list>
+  <div class="data-actions">
+  <ion-button (click)="export('csv')">{{'CSV exportieren' | t}}</ion-button><ion-button (click)="export('backup')">{{'JSON-Backup' | t}}</ion-button>
+  </div>
+  <ion-item class="glass-panel"><ion-label>{{'JSON-Backup importieren' | t}}</ion-label><input type="file" accept=".json,application/json" (change)="importBackup($event)" [attr.aria-label]="'JSON-Backup wählen' | t"></ion-item>
+  <p>{{message}}</p><ion-button fill="outline" color="danger" (click)="reset()">{{'Datenbank zurücksetzen' | t}}</ion-button>
+</div></ion-content>

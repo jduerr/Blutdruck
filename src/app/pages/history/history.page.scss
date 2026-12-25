@@ -1,0 +1,21 @@
+.filter-panel {
+  border: 1px solid var(--app-border);
+  border-radius: 20px;
+  background: var(--app-surface);
+  overflow: hidden;
+  summary { display: flex; align-items: center; gap: 12px; padding: 18px; font-weight: 720; cursor: pointer; list-style: none; color: var(--app-text); }
+  summary::-webkit-details-marker { display: none; }
+  summary ion-icon { font-size: 19px; color: var(--ion-color-primary); }
+  .filter-grid { border-top: 1px solid var(--app-border); padding: 0 10px 12px; }
+}
+.history-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 20px 2px 6px; }
+.day-group .section-title { color: var(--app-muted); font-size: .92rem; }
+.day-group ion-item:last-child { --inner-border-width: 0; }
+ion-label h3 { font-weight: 760; font-size: 1.17rem; margin-bottom: 6px;
+  span { color: var(--app-muted); }
+  .sys-value { color: var(--app-systolic); }
+  .dia-value { color: var(--app-diastolic); }
+  small { color: var(--app-muted); font-size: .75rem; }
+  .pulse-mini { float: right; color: var(--app-pulse); font-size: .85rem; }
+}
+.empty-panel ion-icon { font-size: 32px; color: var(--ion-color-primary); }

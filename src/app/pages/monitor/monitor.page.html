@@ -1,0 +1,42 @@
+<ion-header><ion-toolbar><ion-title>Blutdruck</ion-title></ion-toolbar></ion-header>
+<ion-content><ion-refresher slot="fixed" (ionRefresh)="refresh($event)"><ion-refresher-content></ion-refresher-content></ion-refresher><div class="page-wrap">
+  <div class="page-intro"><span class="eyebrow">{{'Dein Gesundheitsjournal' | t}}</span><h1>{{'Alles im Blick.' | t}}</h1><p>{{'Deine Messungen, sicher und übersichtlich an einem Ort.' | t}}</p></div>
+
+  <ion-card class="status-card">
+    <ion-card-content>
+      <div class="status-top"><span class="eyebrow">{{'Bluetooth-Monitor' | t}}</span><ion-icon name="bluetooth-outline" aria-hidden="true"></ion-icon></div>
+      <div class="connection-line"><span class="status-dot" [class.status-dot-active]="(bluetooth.status$ | async) === 'waiting' || (bluetooth.status$ | async) === 'received' || (bluetooth.status$ | async) === 'connected'"></span>
+        <strong>{{ bluetooth.labels[(bluetooth.status$ | async) || 'paused'] | t }}</strong></div>
+      <p *ngFor="let device of bluetooth.connections$ | async" class="device-line">{{ device.name }} <span>· {{ bluetooth.labels[device.state] | t }}</span><span *ngIf="device.battery !== null"> · {{'Akku' | t}} {{ device.battery }} %</span></p>
+      <p class="muted" *ngIf="!(bluetooth.connections$ | async)?.length">{{'Sobald dein Messgerät bereit ist, verbinden wir es automatisch.' | t}}</p>
+      <div class="actions"><ion-button (click)="bluetooth.search()"><ion-icon slot="start" name="refresh-outline"></ion-icon>{{'Erneut suchen' | t}}</ion-button>
+      <ion-button fill="outline" (click)="toggle()">{{ ((bluetooth.status$ | async) === 'paused' ? 'Automatik starten' : 'Pausieren') | t }}</ion-button></div>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="section-heading"><h2 class="section-title">{{'Letzte Messung' | t}}</h2><span class="eyebrow">SYS / DIA / {{'PULS' | t}}</span></div>
+  <ion-card class="reading-card" *ngIf="(measurements.measurements$ | async)?.[0] as last; else noMeasurement">
+    <ion-card-content>
+      <div class="reading-meta"><span class="chip"><ion-icon name="pulse-outline" aria-hidden="true"></ion-icon>{{last.deviceName || ('Manuelle Erfassung' | t)}}</span>
+        <span>{{ last.timestamp | measurementDate }}</span></div>
+      <div class="grid-three">
+        <div class="reading"><span>SYS</span><strong class="value">{{last.systolic}}</strong><small>mmHg</small></div>
+        <div class="reading"><span>DIA</span><strong class="value">{{last.diastolic}}</strong><small>mmHg</small></div>
+        <div class="reading"><span>{{'PULS' | t}}</span><strong class="value">{{last.pulse ?? '–'}}</strong><small *ngIf="last.pulse !== null">/min</small></div>
+      </div>
+      <ion-button fill="clear" [routerLink]="['/tabs/detail',last.id]">{{'Messung ansehen' | t}} <ion-icon slot="end" name="arrow-forward-outline"></ion-icon></ion-button>
+    </ion-card-content>
+  </ion-card>
+  <ng-template #noMeasurement><div class="empty-panel"><ion-icon name="heart-outline" aria-hidden="true"></ion-icon><p>{{'Noch keine Messung gespeichert.' | t}}<br>{{'Dein erster Messwert erscheint hier.' | t}}</p></div></ng-template>
+
+  <div class="section-heading"><h2 class="section-title">{{'Zuletzt erfasst' | t}}</h2><ion-button fill="clear" size="small" routerLink="/tabs/history">{{'Alle ansehen' | t}}</ion-button></div>
+  <ion-list class="glass-panel" *ngIf="(measurements.measurements$ | async)?.length">
+    <ion-item *ngFor="let m of (measurements.measurements$ | async)?.slice(0,3)" [routerLink]="['/tabs/detail',m.id]" detail>
+      <ion-icon class="list-icon" name="pulse-outline" slot="start" aria-hidden="true"></ion-icon>
+      <ion-label><h3><span class="sys-value">{{m.systolic}}</span> / <span class="dia-value">{{m.diastolic}}</span> <small>mmHg</small></h3><p>{{m.timestamp | measurementDate}} · {{'Puls' | t}} {{m.pulse ?? '–'}}<span *ngIf="m.pulse !== null"> /min</span></p></ion-label>
+    </ion-item>
+  </ion-list>
+  <ion-card *ngIf="development" class="simulation-card"><ion-card-content><strong>{{'Entwicklungsmodus · nur Simulation' | t}}</strong>
+    <p *ngIf="simulation">{{'SIMULIERT' | t}}: {{simulation.systolic}} / {{simulation.diastolic}} mmHg · {{'Puls' | t}} {{simulation.pulse}} /min</p>
+    <ion-button (click)="simulate()">{{'Testanzeige erzeugen' | t}}</ion-button></ion-card-content></ion-card>
+</div></ion-content>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Samico BP Monitor">
+  <defs>
+    <radialGradient id="background" cx="27%" cy="17%" r="94%">
+      <stop stop-color="#4a3037"/><stop offset=".48" stop-color="#2a2029"/><stop offset="1" stop-color="#17141c"/>
+    </radialGradient>
+    <linearGradient id="pulse" x1="190" y1="455" x2="842" y2="455" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff8982"/><stop offset=".52" stop-color="#ffa48b"/><stop offset="1" stop-color="#ffc27e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#background)"/>
+  <circle cx="512" cy="512" r="325" fill="#87464b" opacity=".15"/>
+  <circle cx="512" cy="512" r="275" fill="none" stroke="#ffab8b" stroke-opacity=".23" stroke-width="2"/>
+  <path d="M265 526h117l61-132 76 274 64-160 39 61 46-43h91"
+        fill="none" stroke="url(#pulse)" stroke-width="43" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="265" cy="526" r="21" fill="#ff8982"/>
+  <circle cx="759" cy="526" r="21" fill="#ffc27e"/>
+</svg>

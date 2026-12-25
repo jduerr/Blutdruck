@@ -1,0 +1,13 @@
+.glass-panel ion-item:last-child { --inner-border-width: 0; }
+.export-card {
+  background: linear-gradient(130deg, rgba(106,53,52,.68), var(--app-surface) 56%, rgba(92,56,48,.58));
+  ion-card-content { padding: 24px; }
+  h3 { font-size: 1.35rem; letter-spacing: -.03em; margin: 11px 0 7px; color: var(--app-text); }
+  p { color: var(--app-muted); line-height: 1.55; margin: 0 0 17px; }
+}
+:host-context(.theme-light) .export-card { background: linear-gradient(130deg,rgba(255,240,234,.86),var(--app-surface) 56%,rgba(249,229,224,.84)); }
+@media (prefers-color-scheme: light) {
+  :host-context(.theme-system) .export-card { background: linear-gradient(130deg,rgba(255,240,234,.86),var(--app-surface) 56%,rgba(249,229,224,.84)); }
+}
+.data-actions { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px 0; }
+input[type="file"] { color: var(--app-text); }

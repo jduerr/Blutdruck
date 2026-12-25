@@ -1,0 +1,55 @@
+# Arbeitsstand
+
+Quelle: `PROJECT_SPEC.md`. `[x]` bedeutet implementiert und geprüft; technische Einschränkungen werden unter „Offen“ festgehalten.
+
+| Phase | Aufgabe | Status | Prüfung |
+|---|---|---|---|
+| 1 | Initialisierung und Abhängigkeiten | [x] | npm install, Build, TypeScript |
+| 2 | NgModules und vier Tabs | [x] | Build, TypeScript; keine Standalone-Komponenten |
+| 3 | Modelle und SQLite | [ ] | vier Tabellen/Indizes implementiert; nativer Persistenztest fehlt |
+| 4 | Protokolldecoder und Tests | [x] | bestätigtes Paket, Länge, ByteOffset, Little Endian: Vitest |
+| 5 | BLE-Automatik und Wiederverbindung | [ ] | Mehrgerät-/Disconnect-Mocktests bestehen; reale Hardwaretests fehlen |
+| 6 | Live-Messung | [x] | Angular-Build; Hardwaredarstellung noch ungeprüft |
+| 7 | Historie und Detail | [ ] | Listen/Tagesgruppen/Filter/Notiz/Löschen/manuell vorhanden; nativer UI-Test fehlt |
+| 8 | Statistik und Diagramme | [ ] | Zeiträume/Kurven/Mittelwerte vorhanden; UI-Test fehlt |
+| 9 | Einstellungen und Profile | [ ] | Persistenz/Profilzuordnung und Datums-Pipe vorhanden; nativer UI-Test fehlt |
+| 10 | Health Connect | [ ] | Plugin/Adapter/Queue und manueller Blutdruckimport implementiert; native Lese-/Schreibberechtigungs-, Import-/Sync-Tests und stabile Schreib-Record-ID fehlen |
+| 11 | Export, Backup und Diagnose | [ ] | CSV/JSON/Diagnose/SQLite-Importtransaktion vorhanden; native Export-/Importtests fehlen |
+| 12 | Android-Build, Tests, Dokumentation | [ ] | Build/TypeScript/27 Tests, Capacitor-Sync/Gradle-Debug-Build nach UI-Aktualisierung erfolgreich; Hardwaretests ausstehend |
+
+## Offen
+
+- 27 Unit-Tests bestehen (Decoder, Duplikate, Statistik, BLE-Mehrgerät/Disconnect, Sync-Profiltrennung und Import-Rückschreibsperre, Health-Import, Activity/Refresh, parametrisierte SQLite-Repository-Abfragen, PDF und Internationalisierung). Native SQLite-Persistenz und reale BLE-Verbindungen sind nicht automatisiert.
+- Android-Health-Plugin ignoriert Metadaten und liefert keine Record-ID; Absturz zwischen HC-Schreiben und lokalem Statusupdate kann Duplikate verursachen.
+- SQLite ist derzeit nicht verschlüsselt. Migration v1→v2 für optionale Pulswerte und eindeutige importierte Health-Connect-IDs implementiert; mit SQLite im Speicher inklusive Altzeile/NULL-Puls/Unique-Index geprüft, native Migration noch nicht geprüft.
+- Blutdruckimport: Nur letzte 30 Tage, nur auf Knopfdruck und nach separater Leseberechtigung/Profilwahl; keine Pulszuordnung, keine automatische Aktualisierung gelesener Daten. Eindeutige Quellen-ID und Import-Ausschluss aus der Schreibqueue in Tests geprüft. Native Health-Connect-Lesefunktion und Migration auf bestehendem Android-Datensatz ausstehend.
+- Neun Pages bieten Pull-to-refresh mit Abschluss auch nach Fehlern; Daten werden beim Ionic-View-Eintritt neu geladen. Zentrale Ladeleiste oberhalb der Tabs und Status-Toasts für Refresh, Health-Import/-Sync, Export und Speichern; Sync zeigt Erfolgs-/Fehler-/Restzähler, Import den Datensatzfortschritt nach dem Einlesen. Browser-Navigation zur Health-Connect-Seite ohne Konsolenfehler geprüft; auf Android samt Safe-Area noch visuell zu prüfen. Die neue APK ist gebaut, aber nicht auf dem Telefon installiert.
+- Keine echte Hardwarebestätigung von BLE und Health Connect; Android-Debug-APK darf nicht als hardwareverifiziert gelten.
+
+## Erweiterung: UI, Icon und PDF (Dezember 2026)
+
+- [x] Eigenes SVG-App-Icon und adaptive Android-/Legacy-Mipmap-Ressourcen generiert (`npm run icons`).
+- [x] Dunkles Default-Theme mit hellen Texten, Akzenten, Glass-Karten, responsiven Übersichten und beibehaltenem Light-/Systemmodus.
+- [x] Mehrseitiger A4-PDF-Bericht mit Kennzahlen, Filteranbindung, Datentabelle, optionalen Notizen, Seitenzahlen und rein lokalem Export.
+- [x] Build, TypeScript und 21 Unit-Tests einschließlich PDF-Seitengröße/Paginierung geprüft; Browseransichten und PDF-Vorschau kontrolliert.
+- [x] Finaler Produktionsbuild, TypeScript, 21 Tests, Capacitor-Sync und Android-Debug-Build erfolgreich.
+- [ ] Die neue APK auf einem Gerät installieren und PDF-Freigabe/Lesbarkeit auf realer Hardware prüfen (`adb devices` zeigte beim Abschluss kein verbundenes Gerät).
+- [x] Farbwelt auf warme Korall-, Rosé- und Bernsteintöne umgestellt; SYS/DIA/Puls sind in Karten, Historie, Diagrammen und PDF getrennt eingefärbt. Icon und Hell-/Systemmodus ebenfalls angepasst; Farben bedeuten keine medizinische Einstufung.
+- [x] PDF um Vektor-Verlaufsdiagramm vor der Tabelle, Legende, getrennte Blutdruck-/Pulsskalen und das App-Icon im Kopf aller Seiten ergänzt; lange und einzelne Verläufe sowie Icon-Einbettung in Tests geprüft.
+- [x] Sechs Laufzeitsprachen (de/en/fr/it/es/cs), lokal gespeicherte Sprachwahl, lokalisierte Seiten/Dialoge/Statusmeldungen/Datums- und Zahlenformate sowie Unicode-PDF-Berichte mit lokal eingebetteter Schrift implementiert. Tschechisches PDF mit Sonderzeichen visuell geprüft; Sprachwechsel und Persistenz im Browser getestet.
+- [ ] Sprachwechsel, Dialogkontrast und PDF-Teilen auf realem Android-Gerät nach Installation der aktualisierten APK prüfen.
+
+## Veröffentlichungsvorbereitung (Dezember 2026)
+
+- [x] App-ID auf `de.whilecoffee.bpressurenewgenmedicalsamico` umgestellt; MIT-Lizenz/Urheberhinweis sowie zweisprachige Build- und Release-Anleitung hinzugefügt.
+- [x] Release-Signatur nur mit extern bereitgestellten Upload-Schlüssel-Umgebungsvariablen konfiguriert; Schlüssel und generierte Dateien für Git ignoriert.
+- [x] TypeScript, 21 Tests, Produktionsbuild, Capacitor-Sync und Android-Debug-Build nach Umstellung erfolgreich; Test-AAB mit kurzlebigem Testschlüssel gebaut und verworfen, ohne Schlüssel erwarteter Release-Abbruch. Kein echter Upload-Schlüssel oder einreichbares AAB vorhanden.
+- [x] Vier datenschutzneutrale Screenshots der Browser-Oberfläche in mobiler Breite erstellt und im GitHub-README als Browser-Vorschau gekennzeichnet; zu kleine Tab-Leiste im Layout korrigiert.
+- [x] Tab-Leiste nach der Layoutkorrektur erneut in Browser-Viewports 320×480, 320×650, 360×640, 430×930 und 873×1087 geprüft: vier Icons und Beschriftungen vollständig sichtbar; beim Scrollen der langen Einstellungen bleibt die Leiste am unteren Rand. Native Android-Systemleisten/Safe-Areas weiterhin ungeprüft.
+- [x] Markennamen/Produktnamen und fehlende Verbindung zum Urheber zweisprachig und prominent im README und Lizenzhinweis klargestellt; BLE-Byteformat und Decoder-Grenzen im README dokumentiert.
+- [x] README um Nutzeranleitung mit lokalem Pflichtprofil, expliziter Gerätezuordnung und optionalem Health-Connect-Datenweg zu Google Fit/Samsung Health ergänzt; Datenschutz, fehlenden eigenen Cloud-Upload und medizinische Grenzen/Haftungshinweis klar beschrieben.
+- [x] Light-/Dark-Bilder aus `ArtWork/` als bildschirmfüllende, feste App-Hintergründe eingebunden; transparente Glassmorphism-Karten und Listen für Lesbarkeit angepasst, beide Themes im Browser visuell geprüft und README-Screenshots erneuert.
+- [ ] Hintergründe inklusive Systemtheme, Querformat, langen Listen und Lesbarkeit auf realen Android-Geräten prüfen; Rechte für die Artwork-Veröffentlichung vor GitHub-/Play-Release klären.
+- [ ] Vor öffentlichem GitHub-Push Repository-Inhalt auf Geheimnisse/Patientendaten prüfen und Veröffentlichungsrechte für verwendete Medien klären.
+- [ ] Vor Play-Upload öffentlichen Datenschutz-Link, Health-App-/Datensicherheits-Erklärungen, Store-Material, signierten AAB-Build mit eigenem Schlüssel und reale Android-Hardwaretests abschließen; Play-Freigabe ist nicht geprüft.
+- [x] Sichtbaren App-Namen auf „Blutdruck“ umgestellt (Capacitor-Konfiguration, Android-App-/Activity-Label, Browser-Titel und Monitor-Titel); App-ID unverändert. TypeScript, 27 Tests, Web-Build, Capacitor-Sync und Android-Debug-Build geprüft; APK-Label per `aapt` bestätigt. Debug-APK am 25.12.2026 per `adb install -r` erfolgreich auf SM-S938B aktualisiert, ohne App-Daten zu löschen.

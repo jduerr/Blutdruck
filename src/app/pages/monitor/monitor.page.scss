@@ -1,0 +1,43 @@
+.brand-accent { color: var(--ion-color-primary); }
+.status-card {
+  background: linear-gradient(130deg, rgba(98,49,52,.67), var(--app-surface) 56%, rgba(86,50,45,.68));
+  ion-card-content { padding: 23px; }
+  .status-top { display: flex; justify-content: space-between; align-items: center; }
+  .status-top ion-icon { font-size: 25px; color: var(--ion-color-primary); }
+  .connection-line { display: flex; align-items: center; gap: 12px; margin: 20px 0 9px; font-size: 1.15rem; color: var(--app-text); }
+  .status-dot { flex: 0 0 10px; height: 10px; border-radius: 50%; background: var(--app-muted); box-shadow: 0 0 0 5px rgba(200,177,177,.12); }
+  .status-dot-active { background: var(--ion-color-primary); box-shadow: 0 0 0 5px rgba(255,173,139,.16), 0 0 18px rgba(255,173,139,.5); }
+  .device-line { margin: 5px 0; color: var(--app-text); span { color: var(--app-muted); } }
+  .muted { line-height: 1.5; margin: 9px 0 18px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px -4px -3px; }
+}
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; .section-title { margin-bottom: 10px; } .eyebrow { letter-spacing: .06em; font-size: .68rem; } }
+.reading-card {
+  background: linear-gradient(160deg, rgba(91,46,54,.88), rgba(49,33,42,.9) 50%, rgba(80,46,48,.82));
+  .reading-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 9px; font-size: .79rem; color: var(--app-muted); margin-bottom: 31px; }
+  .reading { display: flex; flex-direction: column; align-items: center; border-right: 1px solid var(--app-border);
+    &:last-child { border-right: 0; }
+    span { color: var(--app-muted); font-weight: 750; letter-spacing: .1em; font-size: .73rem; }
+    .value { margin: 9px 0 1px; }
+    small { color: var(--app-muted); font-size: .78rem; }
+  }
+  .reading:nth-child(1) .value { color: var(--app-systolic); }
+  .reading:nth-child(2) .value { color: var(--app-diastolic); }
+  .reading:nth-child(3) .value { color: var(--app-pulse); }
+  ion-button { margin-top: 21px; margin-left: -10px; }
+}
+:host-context(.theme-light) .reading-card { background: linear-gradient(150deg,rgba(255,241,235,.9),rgba(249,233,234,.87)); }
+:host-context(.theme-light) .status-card { background: linear-gradient(130deg,rgba(255,240,234,.86),var(--app-surface) 56%,rgba(249,229,224,.84)); }
+@media (prefers-color-scheme: light) {
+  :host-context(.theme-system) .reading-card { background: linear-gradient(150deg,rgba(255,241,235,.9),rgba(249,233,234,.87)); }
+  :host-context(.theme-system) .status-card { background: linear-gradient(130deg,rgba(255,240,234,.86),var(--app-surface) 56%,rgba(249,229,224,.84)); }
+}
+.glass-panel { ion-item:last-child { --inner-border-width: 0; } }
+.list-icon { color: var(--ion-color-primary); font-size: 20px; }
+ion-label h3 { font-weight: 720; font-size: 1rem; color: var(--app-text);
+  .sys-value { color: var(--app-systolic); }
+  .dia-value { color: var(--app-diastolic); }
+  small { font-size: .75rem; color: var(--app-muted); }
+}
+.empty-panel ion-icon { font-size: 32px; color: var(--ion-color-primary); }
+.simulation-card { border-style: dashed; }

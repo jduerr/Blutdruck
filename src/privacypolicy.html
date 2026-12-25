@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Samico BP Monitor – Privacy</title></head>
+<body style="font:1.1rem system-ui;max-width:42rem;margin:auto;padding:1.5rem;line-height:1.6;background:#17141c;color:#fcf4f2">
+<h1 id="heading">Datenschutz – Samico BP Monitor</h1>
+<p id="local">Die App speichert Blutdruck- und Pulsmessungen, Gerätezuordnungen und Profile ausschließlich auf diesem Gerät. Sie verwendet weder einen Cloud-Dienst noch Werbung, Analysen oder Telemetrie.</p>
+<p id="health">Nur nach Ihrer ausdrücklichen Aktivierung werden Messungen des ausgewählten persönlichen Profils an Android Health Connect geschrieben. Health Connect und von Ihnen verbundene Anwendungen (zum Beispiel Samsung Health) verwalten die dort freigegebenen Daten nach ihren eigenen Datenschutzregeln. Sie können die Berechtigung in Health Connect jederzeit entziehen und die lokalen Daten in der App löschen.</p>
+<p id="import">Wenn Sie die Leseberechtigung erteilen und den Import selbst starten, liest die App Blutdruckmessungen der letzten 30 Tage aus Health Connect und speichert sie lokal im von Ihnen gewählten Profil. Importierte Werte werden nicht an Health Connect zurückgeschrieben. Ein Puls wird nicht aus anderen Datensätzen ergänzt.</p>
+<p id="export">Ein Export über die Teilen-Funktion verlässt das Gerät nur, wenn Sie dies selbst auslösen und einen Empfänger wählen.</p>
+<script>
+  // Health Connect opens this file outside the Angular app; use the browser's locale here.
+  const copy = {
+    en: [
+      'Privacy – Samico BP Monitor',
+      'The app stores blood pressure and pulse measurements, device assignments and profiles only on this device. It uses no cloud service, advertising, analytics or telemetry.',
+      'Only after you explicitly enable it are measurements from the selected personal profile written to Android Health Connect. Health Connect and apps you connect (such as Samsung Health) handle shared data under their own privacy policies. You can revoke permission in Health Connect at any time and delete local data in the app.',
+       'An export through the sharing feature leaves the device only when you initiate it and choose a recipient.',
+       'If you grant read access and start an import, the app reads blood pressure records from the last 30 days in Health Connect and stores them locally in your chosen profile. Imported records are not written back. Pulse is not inferred from other records.'
+    ],
+    fr: [
+      'Confidentialité – Samico BP Monitor',
+      'L’application conserve les mesures de tension et de pouls, les associations d’appareils et les profils uniquement sur cet appareil. Elle n’utilise ni cloud, ni publicité, ni analyse, ni télémétrie.',
+      'Les mesures du profil personnel sélectionné ne sont écrites dans Android Health Connect qu’après votre activation explicite. Health Connect et les applications que vous y connectez (comme Samsung Health) gèrent les données partagées selon leurs propres règles de confidentialité. Vous pouvez révoquer l’autorisation à tout moment dans Health Connect et supprimer les données locales dans l’application.',
+       'Une exportation via la fonction de partage ne quitte l’appareil que si vous la déclenchez et choisissez un destinataire.',
+       'Si vous autorisez la lecture et lancez l’importation, l’application lit la tension des 30 derniers jours dans Health Connect et la conserve localement dans le profil choisi. Ces données ne sont pas réécrites. Le pouls n’est pas déduit d’autres données.'
+    ],
+    it: [
+      'Privacy – Samico BP Monitor',
+      'L’app conserva le misurazioni della pressione e del polso, le associazioni dei dispositivi e i profili solo su questo dispositivo. Non utilizza servizi cloud, pubblicità, analisi o telemetria.',
+      'Solo dopo la tua attivazione esplicita, le misurazioni del profilo personale selezionato vengono scritte in Android Health Connect. Health Connect e le app collegate (come Samsung Health) gestiscono i dati condivisi secondo le proprie norme sulla privacy. Puoi revocare il permesso in Health Connect in qualsiasi momento e cancellare i dati locali nell’app.',
+       'Un’esportazione tramite la funzione di condivisione lascia il dispositivo solo se la avvii e scegli un destinatario.',
+       'Se autorizzi la lettura e avvii l’importazione, l’app legge la pressione degli ultimi 30 giorni da Health Connect e la salva localmente nel profilo scelto. I dati importati non vengono riscritti. Il polso non viene dedotto da altri dati.'
+    ],
+    es: [
+      'Privacidad – Samico BP Monitor',
+      'La app almacena las mediciones de presión arterial y pulso, las asignaciones de dispositivos y los perfiles solo en este dispositivo. No utiliza servicios en la nube, publicidad, análisis ni telemetría.',
+      'Solo tras tu activación expresa se escriben en Android Health Connect las mediciones del perfil personal seleccionado. Health Connect y las aplicaciones conectadas (como Samsung Health) gestionan los datos compartidos según sus propias políticas de privacidad. Puedes revocar el permiso en Health Connect en cualquier momento y borrar los datos locales en la app.',
+       'Una exportación mediante la función de compartir solo sale del dispositivo cuando la inicias y eliges un destinatario.',
+       'Si concedes permiso de lectura e inicias la importación, la app lee la presión de los últimos 30 días de Health Connect y la guarda localmente en el perfil elegido. Los registros importados no se vuelven a escribir. El pulso no se deduce de otros registros.'
+    ],
+    cs: [
+      'Ochrana soukromí – Samico BP Monitor',
+      'Aplikace ukládá měření krevního tlaku a tepu, přiřazení zařízení a profily pouze v tomto zařízení. Nepoužívá cloud, reklamu, analytiku ani telemetrii.',
+      'Až po vašem výslovném zapnutí se měření vybraného osobního profilu zapisují do Android Health Connect. Health Connect a propojené aplikace (například Samsung Health) nakládají se sdílenými daty podle vlastních zásad ochrany osobních údajů. Oprávnění můžete v Health Connect kdykoli odebrat a místní data smazat v aplikaci.',
+       'Export pomocí funkce sdílení opustí zařízení jen tehdy, když jej sami spustíte a vyberete příjemce.',
+       'Pokud povolíte čtení a spustíte import, aplikace načte krevní tlak za posledních 30 dní z Health Connect a uloží jej místně do vybraného profilu. Importovaná data se zpět nezapisují. Tep se z jiných záznamů neodvozuje.'
+    ]
+  };
+  const language = navigator.language.slice(0,2);
+  if (Object.hasOwn(copy,language)) {
+    document.documentElement.lang = language;
+     ['heading','local','health','export','import'].forEach((id,index) => {
+      document.getElementById(id).textContent = copy[language][index];
+    });
+  }
+</script>
+</body>
+</html>
