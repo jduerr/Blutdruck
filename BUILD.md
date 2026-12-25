@@ -30,6 +30,8 @@ Der Workflow [`android-release.yml`](.github/workflows/android-release.yml) baut
 2. `versionName` in [`android/app/build.gradle`](android/app/build.gradle) auf die gewünschte Version setzen und `versionCode` für jedes Update erhöhen. Die Codes für GitHub und Play gemeinsam fortführen. Diese Änderung mitsamt Workflow committen und pushen.
 3. Den Tag auf dem vorgesehenen Commit erstellen und pushen, z. B. `git tag -a v0.1.0 -m "Blutdruck 0.1.0"` und `git push origin v0.1.0`. Der Tag muss zur `versionName` passen. Der Workflow erstellt den GitHub-Release nach erfolgreicher Prüfung.
 
+Falls GitHub beim Tag-Push keinen Lauf anlegt, unter **Actions → Android Release → Run workflow** den vorhandenen Tag angeben.
+
 Lokal kann mit denselben unten gezeigten Gradle-Variablen und `./android/gradlew -p android assembleRelease` eine APK gebaut werden. Dafür den **App-Signierschlüssel** verwenden; Ergebnis: `android/app/build/outputs/apk/release/app-release.apk`.
 
 ### Google Play und F-Droid
@@ -79,6 +81,8 @@ The [Android Release workflow](.github/workflows/android-release.yml) builds, si
 
 1. In **Settings → Secrets and variables → Actions**, add the repository secrets `SAMICO_APP_KEYSTORE_BASE64` (the PKCS#12 app-signing keystore as single-line Base64) and `SAMICO_APP_KEYSTORE_PASSWORD`. The key alias is `samico-app-signing`. Keep a secure backup of both the keystore and its password outside GitHub.
 2. Update `versionName` and increase `versionCode` in [`android/app/build.gradle`](android/app/build.gradle). Keep a single increasing sequence of version codes across GitHub and Play. Commit and push, then create and push a matching tag on the intended commit, e.g. `git tag -a v0.1.0 -m "Blutdruck 0.1.0"` and `git push origin v0.1.0`.
+
+If the tag push does not start a run, select **Actions → Android Release → Run workflow** and enter the existing tag.
 
 For a local APK, use the Gradle variables below with the **app-signing key** and run `./android/gradlew -p android assembleRelease`. The output is `android/app/build/outputs/apk/release/app-release.apk`.
 
