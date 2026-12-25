@@ -531,6 +531,7 @@ Unterteile die Einstellungen in folgende Gruppen.
 
 Unterstütze mehrere lokale Benutzerprofile.
 
+- Beim ersten Android-Start ohne vorhandene Profile führt ein Assistent durch die Erstellung eines lokalen Standardprofils. Nach Abschluss erscheint er nicht erneut.
 - Profil anlegen
 - Profil bearbeiten
 - Profil auswählen

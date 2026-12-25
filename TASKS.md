@@ -12,7 +12,7 @@ Quelle: `PROJECT_SPEC.md`. `[x]` bedeutet implementiert und geprüft; technische
 | 6 | Live-Messung | [x] | Angular-Build; Hardwaredarstellung noch ungeprüft |
 | 7 | Historie und Detail | [ ] | Listen/Tagesgruppen/Filter/Notiz/Löschen/manuell vorhanden; nativer UI-Test fehlt |
 | 8 | Statistik und Diagramme | [ ] | Zeiträume/Kurven/Mittelwerte vorhanden; UI-Test fehlt |
-| 9 | Einstellungen und Profile | [ ] | Persistenz/Profilzuordnung und Datums-Pipe vorhanden; nativer UI-Test fehlt |
+| 9 | Einstellungen und Profile | [ ] | Persistenz/Profilzuordnung, Datums-Pipe und Erststart-Assistent vorhanden; nativer UI-Test fehlt |
 | 10 | Health Connect | [ ] | Plugin/Adapter/Queue und manueller Blutdruckimport implementiert; native Lese-/Schreibberechtigungs-, Import-/Sync-Tests und stabile Schreib-Record-ID fehlen |
 | 11 | Export, Backup und Diagnose | [ ] | CSV/JSON/Diagnose/SQLite-Importtransaktion vorhanden; native Export-/Importtests fehlen |
 | 12 | Android-Build, Tests, Dokumentation | [ ] | Build/TypeScript/27 Tests, Capacitor-Sync/Gradle-Debug-Build nach UI-Aktualisierung erfolgreich; Hardwaretests ausstehend |
@@ -53,3 +53,13 @@ Quelle: `PROJECT_SPEC.md`. `[x]` bedeutet implementiert und geprüft; technische
 - [ ] Vor öffentlichem GitHub-Push Repository-Inhalt auf Geheimnisse/Patientendaten prüfen und Veröffentlichungsrechte für verwendete Medien klären.
 - [ ] Vor Play-Upload öffentlichen Datenschutz-Link, Health-App-/Datensicherheits-Erklärungen, Store-Material, signierten AAB-Build mit eigenem Schlüssel und reale Android-Hardwaretests abschließen; Play-Freigabe ist nicht geprüft.
 - [x] Sichtbaren App-Namen auf „Blutdruck“ umgestellt (Capacitor-Konfiguration, Android-App-/Activity-Label, Browser-Titel und Monitor-Titel); App-ID unverändert. TypeScript, 27 Tests, Web-Build, Capacitor-Sync und Android-Debug-Build geprüft; APK-Label per `aapt` bestätigt. Debug-APK am 25.12.2026 per `adb install -r` erfolgreich auf SM-S938B aktualisiert, ohne App-Daten zu löschen.
+- [x] GitHub-Workflow für signierte APKs aus versionierten Tags eingerichtet. TypeScript, 31 Tests, Web-Build, Capacitor-Sync, signierter Android-Release-Build und Prüfung des APK-Zertifikats lokal erfolgreich; ein abweichender Versions-Tag wurde abgelehnt. App-Signierschlüssel liegt außerhalb des Projekts.
+- [x] Beide Signier-Secrets für GitHub Actions in `jduerr/Blutdruck` hinterlegt und per GitHub API geprüft.
+- [x] Ersten [GitHub-Release `v0.1.0`](https://github.com/jduerr/Blutdruck/releases/tag/v0.1.0) per manuell gestartetem Release-Workflow veröffentlicht. TypeScript, 27 Tests, Web-Build, Capacitor-Sync und signierte APK erfolgreich; die öffentlich heruntergeladene APK wurde erneut gegen das erwartete Zertifikat geprüft.
+- [ ] Google Play und F-Droid sind als mögliche Vertriebswege dokumentiert; kein Store-Upload und kein reproduzierbarer F-Droid-Build geprüft.
+
+## Erweiterung: Erststart-Assistent
+
+- [x] Zweistufiger Assistent legt beim ersten Android-Start ohne vorhandene Profile ein lokales Standardprofil an. Das README beschreibt die Einrichtung; der Hinweis zur früheren App-ID ist entfernt.
+- [x] TypeScript, Produktionsbuild, 31 Tests, Capacitor-Sync und Android-Debug-Build erfolgreich. Mobile Browserprüfung mit simulierter Android-Bridge: Pflichtfeld, Wiederholen nach Speicherfehler, Wechsel zur Messansicht und erneuter Start geprüft.
+- [ ] Assistent bei frischer Installation auf realem Android-Gerät prüfen.

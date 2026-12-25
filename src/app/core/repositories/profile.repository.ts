@@ -12,6 +12,15 @@ export class ProfileRepository {
     const db = await this.database.db();
     await db.run('INSERT INTO profiles(id,name,isDefault) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,isDefault=excluded.isDefault',[profile.id,profile.name,Number(profile.isDefault)],transaction);
   }
+  async saveFirstDefault(id: string, name: string): Promise<void> {
+    const db = await this.database.db();
+    await db.run(
+      `INSERT INTO profiles(id,name,isDefault)
+       SELECT ?,?,1 WHERE NOT EXISTS (SELECT 1 FROM profiles WHERE id <> ?)
+       ON CONFLICT(id) DO UPDATE SET name=excluded.name`,
+      [id, name, id]
+    );
+  }
   async setDefault(id: string): Promise<void> {
     const db = await this.database.db();
     await db.run('UPDATE profiles SET isDefault=0');

@@ -5,10 +5,12 @@ import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { CoreModule } from './core/core.module';
+import { ProfileSetupModule } from './profile-setup/profile-setup.module';
+import { SharedModule } from './shared/shared.module';
 
 @NgModule({
   declarations: [AppComponent],
-  imports: [BrowserModule, IonicModule.forRoot(), CoreModule, AppRoutingModule],
+  imports: [BrowserModule, IonicModule.forRoot(), CoreModule, AppRoutingModule, SharedModule, ProfileSetupModule],
   providers: [{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy }],
   bootstrap: [AppComponent]
 })

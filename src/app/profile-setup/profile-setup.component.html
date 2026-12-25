@@ -1,0 +1,35 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ 'Erste Einrichtung' | t }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>{{ 'Schritt' | t }} {{ editing ? 2 : 1 }} / 2</ion-card-subtitle>
+      <ion-card-title>{{ (editing ? 'Profil erstellen' : 'Willkommen!') | t }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      @if (editing) {
+        <form (ngSubmit)="save()">
+          <p>{{ 'Gib deinen Namen oder ein Pseudonym ein.' | t }}</p>
+          <ion-input name="profileName" [(ngModel)]="name" [label]="'Name' | t" labelPlacement="stacked"
+            fill="outline" type="text" autocomplete="nickname" [readonly]="saving()" required></ion-input>
+          @if (saveFailed()) {
+            <p role="alert">{{ 'Speicherung fehlgeschlagen' | t }}. {{ 'Bitte versuche es erneut.' | t }}</p>
+          }
+          <ion-button expand="block" type="submit" [disabled]="saving() || !name.trim()">
+            {{ (saving() ? 'Profil wird gespeichert …' : 'Als Standardprofil speichern') | t }}
+          </ion-button>
+          <ion-button expand="block" type="button" fill="clear" [disabled]="saving()" (click)="editing = false">
+            {{ 'Zurück' | t }}
+          </ion-button>
+        </form>
+      } @else {
+        <p>{{ 'Erstelle dein Standardprofil. Es wird nur auf diesem Gerät gespeichert.' | t }}</p>
+        <p>{{ 'Dein Messgerät kannst du später in den Einstellungen deinem Profil zuordnen.' | t }}</p>
+        <ion-button expand="block" (click)="editing = true">{{ 'Weiter' | t }}</ion-button>
+      }
+    </ion-card-content>
+  </ion-card>
+</ion-content>
