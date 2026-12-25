@@ -34,6 +34,25 @@ Falls GitHub beim Tag-Push keinen Lauf anlegt, unter **Actions → Android Relea
 
 Lokal kann mit denselben unten gezeigten Gradle-Variablen und `./android/gradlew -p android assembleRelease` eine APK gebaut werden. Dafür den **App-Signierschlüssel** verwenden; Ergebnis: `android/app/build/outputs/apk/release/app-release.apk`.
 
+### iOS-App (Xcode, nur macOS)
+
+Ein iOS-Build ist **nur auf macOS mit Xcode** möglich; unter Linux/Windows kann das iOS-Projekt zwar erzeugt und synchronisiert (`npx cap sync ios`), aber nicht gebaut werden. Alle Plugins werden über Swift Package Manager eingebunden, CocoaPods ist nicht nötig.
+
+```sh
+npm ci
+npm run build
+npx cap sync ios
+open ios/App/App.xcodeproj
+```
+
+In Xcode: Ziel **App** → **Signing & Capabilities** → Team wählen (für Geräte-Tests genügt eine kostenlose Apple-ID; die Bundle-ID `de.whilecoffee.bpressurenewgenmedicalsamico` muss in deinem Account eindeutig sein). iPhone anschließen, als Laufziel wählen, **Run** (⌘R). Auf dem Gerät das Developer-Profil unter **Allgemein → VPN & Geräteverwaltung** vertrauen. Für Distribution **Product → Archive** verwenden.
+
+Hinweise:
+
+- Bluetooth-Berechtigungstext ist in `ios/App/App/Info.plist` hinterlegt (`NSBluetoothAlwaysUsageDescription`); das Scanning läuft wie unter Android nur im Vordergrund.
+- **Health Connect ist Android-only.** Auf iOS melden Synchronisation und Import absichtlich „nicht verfügbar“; eine HealthKit-Anbindung existiert nicht und wird auch nicht behauptet.
+- Der iOS-Build wurde unter Linux vorbereitet und per `npx cap sync ios` geprüft, aber **nicht in Xcode gebaut und nicht auf einem Gerät getestet**. Vor einer Verwendung auf iOS selbst bauen und prüfen.
+
 ### Google Play und F-Droid
 
 - **Google Play:** Bei der Ersteinrichtung von Play App Signing den vorhandenen **App-Signierschlüssel** sicher importieren, wenn sich GitHub- und Play-Installationen gegenseitig aktualisieren lassen sollen. Voraussetzung sind dieselbe App-ID und bei Updates ein höherer `versionCode`. Für den Upload des AAB empfiehlt sich ein **separater Upload-Schlüssel**. Google prüft damit den Upload und signiert die ausgelieferte App mit dem App-Signierschlüssel. Der GitHub-Workflow veröffentlicht nur die APK.
@@ -85,6 +104,25 @@ The [Android Release workflow](.github/workflows/android-release.yml) builds, si
 If the tag push does not start a run, select **Actions → Android Release → Run workflow** and enter the existing tag.
 
 For a local APK, use the Gradle variables below with the **app-signing key** and run `./android/gradlew -p android assembleRelease`. The output is `android/app/build/outputs/apk/release/app-release.apk`.
+
+### iOS app (Xcode, macOS only)
+
+An iOS build requires **macOS with Xcode**; on Linux/Windows the iOS project can be created and synced (`npx cap sync ios`) but not built. All Capacitor plugins are integrated through Swift Package Manager — CocoaPods is not needed.
+
+```sh
+npm ci
+npm run build
+npx cap sync ios
+open ios/App/App.xcodeproj
+```
+
+In Xcode: select the **App** target → **Signing & Capabilities** → choose your Team (a free Apple-ID account is sufficient for device testing; the bundle identifier `de.whilecoffee.bpressurenewgenmedicalsamico` must be unique within your account). Connect an iPhone, select it as the run destination and press **Run** (⌘R). On the device, trust the developer profile under **Settings → General → VPN & Device Management**. For distribution use **Product → Archive**.
+
+Notes:
+
+- The Bluetooth usage description is configured in `ios/App/App/Info.plist` (`NSBluetoothAlwaysUsageDescription`); scanning runs in the foreground only, same as on Android.
+- **Health Connect is Android-only.** On iOS, synchronization and import deliberately report “unavailable”; no HealthKit integration exists and none is claimed.
+- The iOS project was prepared and synced on Linux but **has not been built in Xcode or tested on a device**. Build and verify it yourself before relying on it.
 
 ### Google Play and F-Droid
 

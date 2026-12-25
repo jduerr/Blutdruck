@@ -58,6 +58,15 @@ Quelle: `PROJECT_SPEC.md`. `[x]` bedeutet implementiert und geprüft; technische
 - [x] Ersten [GitHub-Release `v0.1.0`](https://github.com/jduerr/Blutdruck/releases/tag/v0.1.0) per manuell gestartetem Release-Workflow veröffentlicht. TypeScript, 27 Tests, Web-Build, Capacitor-Sync und signierte APK erfolgreich; die öffentlich heruntergeladene APK wurde erneut gegen das erwartete Zertifikat geprüft.
 - [ ] Google Play und F-Droid sind als mögliche Vertriebswege dokumentiert; kein Store-Upload und kein reproduzierbarer F-Droid-Build geprüft.
 
+## Erweiterung: iOS-Unterstützung (Dezember 2026)
+
+- [x] Capacitor-iOS-Platform hinzugefügt (`@capacitor/ios`, `npx cap add ios`); alle sieben Plugins (Bluetooth-Le, SQLite, App, Filesystem, Preferences, Share, Health) wurden ohne CocoaPods über Swift Package Manager registriert.
+- [x] iOS-Projekt konfiguriert: `NSBluetoothAlwaysUsageDescription` und `UIRequiredDeviceCapabilities` arm64 in `Info.plist`; Bundle-ID identisch zur Android-App-ID; `npm run icons` rendert zusätzlich ein 1024×1024-iOS-App-Icon (RGB ohne Alpha, eckige Vollfläche) mit plattformunabhängigem PNG-Encoder im Skript.
+- [x] `HealthConnectAdapter` absichtlich auf Android beschränkt (`Capacitor.getPlatform()`-Prüfung in allen Methoden): auf iOS meldet er „nicht verfügbar“, statt ungetestete HealthKit-Aufrufe auszulösen; HealthKit ist nicht implementiert und wird nicht behauptet. SQLite-Fehlertexte nennen jetzt Android und iOS.
+- [x] TypeScript, 31 Unit-Tests, Produktionsbuild und `npx cap sync ios` erfolgreich auf Linux geprüft.
+- [x] README und BUILD.md um zweisprachige Xcode/iOS-Bauanleitung ergänzt; ARCHITECTURE.md aktualisiert.
+- [ ] iOS-Build in Xcode und Laufzeit auf einem echten iPhone (BLE-Scan, SQLite, UI) sind **nicht geprüft** — auf diesem Rechner (Linux) nicht möglich; iOS gilt daher als experimentell, bis selbst gebaut und getestet wurde.
+
 ## Erweiterung: Erststart-Assistent
 
 - [x] Zweistufiger Assistent legt beim ersten Android-Start ohne vorhandene Profile ein lokales Standardprofil an. Das README beschreibt die Einrichtung; der Hinweis zur früheren App-ID ist entfernt.

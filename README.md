@@ -1,6 +1,6 @@
 # Samico BP Monitor
 
-Lokale Android-App für Messungen von **SAMICO BP** (Newgen Medicals/Pearl GRA-14924-919). Die BLE-Paketinterpretation ist vorläufig und wurde bisher nur an einer realen Messung bestätigt. Keine medizinische Diagnose.
+Lokale App für Messungen von **SAMICO BP** (Newgen Medicals/Pearl GRA-14924-919) – für **Android** (APK-Release) und **iOS** (Build aus dem Quellcode mit Xcode, siehe [Bauanleitung für iOS](#ios-build-mit-xcode)). Die BLE-Paketinterpretation ist vorläufig und wurde bisher nur an einer realen Messung bestätigt. Keine medizinische Diagnose.
 
 > **Wichtiger Hinweis zu Marken und Unabhängigkeit:** „newgen medicals“, „SAMICO“ und „SAMICO BP“ sind Marken- bzw. Produktbezeichnungen Dritter und **haben nichts mit dem Urheber und Entwickler dieser App zu tun**. Diese App wurde unabhängig von Johannes Dürr – whileCoffee Software Development entwickelt. Weder der Urheber noch diese App sind mit den Inhabern dieser Bezeichnungen oder mit PEARL verbunden, von ihnen beauftragt, unterstützt oder offiziell autorisiert. Die Namen werden ausschließlich zur Identifikation des Blutdruckmessgeräts und seiner Bluetooth-Kennung verwendet.
 >
@@ -8,7 +8,7 @@ Lokale Android-App für Messungen von **SAMICO BP** (Newgen Medicals/Pearl GRA-1
 
 **Autor / Urheber:** Johannes Dürr – whileCoffee Software Development. Der eigene Quellcode steht unter der [MIT-Lizenz](LICENSE); bei Weitergabe müssen der Urheberrechts- und Lizenzhinweis erhalten bleiben. Lizenzen eingebundener Pakete und Schriften gelten separat (siehe [LICENSE-INFO.md](LICENSE-INFO.md)).
 
-**English:** An independent, local Android companion app for the newgen medicals GRA-14924-919 advertising as “SAMICO BP”. BLE decoding is provisional and based on one observed measurement. Not intended for medical diagnosis. Source code is MIT-licensed with preservation of the copyright and license notice. [Build instructions in English](BUILD.md#english) · [Device compatibility](#gerät-und-kompatibilität--device-compatibility).
+**English:** An independent, local companion app for the newgen medicals GRA-14924-919 advertising as “SAMICO BP”, for **Android** (APK release) and **iOS** (source build with Xcode). BLE decoding is provisional and based on one observed measurement. Not intended for medical diagnosis. Source code is MIT-licensed with preservation of the copyright and license notice. [Build instructions in English](BUILD.md#english) · [Device compatibility](#gerät-und-kompatibilität--device-compatibility).
 
 ## Einblicke / Screenshots
 
@@ -55,6 +55,29 @@ Nur ein 10-Byte-Rohpaket wurde an einer echten Messung verglichen. Für neue Ger
 - APK: `android/app/build/outputs/apk/debug/app-debug.apk`. Auf dem Android-Gerät z. B. mit `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` installieren.
 - Entwicklung: `npm start`; Tests: `npm test`; TypeScript: `npm run typecheck`. Browser hat keinen produktiven SQLite-/BLE-Zugriff. Nur im Development-Build kann eine **nicht gespeicherte** Testanzeige erzeugt werden.
 
+### iOS-Build mit Xcode
+
+iOS builds require **macOS with Xcode** (16 or newer recommended); they cannot be produced on Linux or Windows. The iOS project is committed under `ios/` and uses Swift Package Manager for all Capacitor plugins — no CocoaPods needed.
+
+```sh
+npm ci
+npm run build
+npx cap sync ios
+open ios/App/App.xcodeproj
+```
+
+Then in Xcode:
+
+1. Select the **App** target → **Signing & Capabilities** and set your **Team** (a free Apple-ID account is enough for device testing; the bundle identifier `de.whilecoffee.bpressurenewgenmedicalsamico` must be unique in your account, otherwise change it in both Xcode and `capacitor.config.ts` and re-run `npx cap sync ios`).
+2. Connect an iPhone, select it as the run destination and press **Run** (⌘R). On the device trust the developer profile under **Settings → General → VPN & Device Management**.
+3. For a distributable build use **Product → Archive**.
+
+Notes for iOS:
+
+- **Bluetooth:** The app asks for Bluetooth permission on first scan (`NSBluetoothAlwaysUsageDescription` is configured in `ios/App/App/Info.plist`). BLE scanning runs in the foreground only, same as on Android.
+- **Health Connect is Android-only.** On iOS the synchronization and import features report “not available” by design; no HealthKit integration exists or is claimed.
+- The iOS build has **not been verified on a real device or in a real Xcode build** — the project was prepared and synced on Linux. Please treat iOS as experimental until you have built and tested it yourself.
+
 ## Anleitung für Nutzer / User guide
 
 1. **Beim ersten Start das Standardprofil einrichten:** Im Assistenten den eigenen Namen oder ein Pseudonym eingeben und **Als Standardprofil speichern** wählen. Das Profil bleibt in der lokalen App-Datenbank; ein Google- oder Samsung-Konto ist dafür nicht nötig. Unter **Einstellungen → Profile verwalten** lassen sich später weitere Profile anlegen und das Standardprofil ändern. Ein Messgerät wird separat zugeordnet.
@@ -66,7 +89,7 @@ Nur ein 10-Byte-Rohpaket wurde an einer echten Messung verglichen. Für neue Ger
 
 **Aktuelle Anzeige:** Jede Seite lädt beim Öffnen neu und lässt sich durch Herunterziehen aktualisieren. Laufende Vorgänge zeigen eine schmale Leiste unmittelbar über den Tabs; Health-Connect-Import und -Übertragung zeigen ihren jeweiligen Bearbeitungsstand und danach Erfolgs-, Fehler- und Restzahlen. Export und Aktualisierung melden Abschluss oder Fehler per Toast. Beim reinen Lesen aus Health Connect sowie beim Vorbereiten eines Exports ist die Dauer unbekannt; dafür zeigt die Leiste bewusst keinen erfundenen Prozentwert an.
 
-**Wichtig:** Ohne Schritt 4 schreibt die App **nichts an Health Connect**. Auch danach sind unzugeordnete Messungen, Daten anderer Profile und reine Testanzeigen ausgeschlossen. Ein erfolgreicher Status bedeutet lediglich, dass Health Connect den Schreibaufruf bestätigt hat; er bestätigt **nicht** die Darstellung in Google Fit oder Samsung Health. Native BLE-, SQLite- und Health-Connect-Funktionen sind nur auf einem Android-Gerät nutzbar, nicht in der Browser-Vorschau.
+**Wichtig:** Ohne Schritt 4 schreibt die App **nichts an Health Connect**. Auch danach sind unzugeordnete Messungen, Daten anderer Profile und reine Testanzeigen ausgeschlossen. Ein erfolgreicher Status bedeutet lediglich, dass Health Connect den Schreibaufruf bestätigt hat; er bestätigt **nicht** die Darstellung in Google Fit oder Samsung Health. Native BLE- und SQLite-Funktionen gibt es in der nativen App (Android und iOS), nicht in der Browser-Vorschau. Health Connect sowie die damit verbundenen Schritte 4 und 5 sind **nur auf Android** verfügbar; auf iOS melden sie bewusst „nicht verfügbar“, eine HealthKit-Anbindung existiert nicht.
 
 ### Google Fit oder Samsung Health über Health Connect
 
@@ -100,7 +123,7 @@ Unter **Einstellungen → Darstellung → Sprache** stehen Deutsch (Standard), E
 
 ## Versionen und Datenschutz
 
-Angular 22, Ionic 8, Capacitor 9, TypeScript 6, SQLite-Plugin 9, BLE-Plugin 9, Chart.js 4, Health-Plugin 9, pdf-lib 1.17, @pdf-lib/fontkit und lokal eingebundene Inter-Variable-Schrift. Ionic 9 hat kein `IonicModule` und ist daher für die vorgeschriebene NgModule-Architektur nicht geeignet. Kein Server, keine Telemetrie. Lokale Datenbank derzeit **nicht verschlüsselt**; Android-Backup deaktiviert. JSON/CSV/PDF-Export über die Android-Teilen-Funktion bewusst auslösen; Weitergabe persönlicher Gesundheitsdaten beachten. Die lokale Datenschutzerklärung steht unter `src/privacypolicy.html`.
+Angular 22, Ionic 8, Capacitor 9, TypeScript 6, SQLite-Plugin 9, BLE-Plugin 9, Chart.js 4, Health-Plugin 9, pdf-lib 1.17, @pdf-lib/fontkit und lokal eingebundene Inter-Variable-Schrift. Ionic 9 hat kein `IonicModule` und ist daher für die vorgeschriebene NgModule-Architektur nicht geeignet. Kein Server, keine Telemetrie. Lokale Datenbank derzeit **nicht verschlüsselt**; Android-Backup deaktiviert. JSON/CSV/PDF-Export über die native Teilen-Funktion bewusst auslösen; Weitergabe persönlicher Gesundheitsdaten beachten. Die lokale Datenschutzerklärung steht unter `src/privacypolicy.html`.
 
 ## Einschränkungen und Hardwaretests
 
@@ -109,6 +132,7 @@ Angular 22, Ionic 8, Capacitor 9, TypeScript 6, SQLite-Plugin 9, BLE-Plugin 9, C
 - Health-Plugin ignoriert auf Android `metadata` und gibt beim Schreiben keine Health-Connect-ID zurück. Ein Absturz zwischen erfolgreichem Schreiben und lokalem Statusupdate kann deshalb einen Doppeleintrag erzeugen; stabile `clientRecordId` sind ohne erweiterte Bridge nicht möglich.
 - JSON-Backup enthält Messungen, Geräte, Profile und Einstellungen (ohne aktivierte Health-Freigabe). Import validiert die Kerndaten, importiert SQLite-Daten in einer Transaktion und deaktiviert deren Health-Sync. Nicht alle optionalen Felder sind tiefgehend validiert.
 - Datenbankmigration aktuell v1, keine verschlüsselte Speicherung; Tests zur nativen SQLite-Persistenz und zur BLE-Wiederverbindung mit mehreren physischen Geräten stehen aus.
+- **iOS ist experimentell:** Das iOS-Projekt wurde unter Linux erstellt und mit `npx cap sync ios` geprüft, aber **nicht** in Xcode gebaut und **nicht** auf einem iPhone getestet. BLE-Verhalten, SQLite-Persistenz und UI auf iOS sind damit unbelegt. Health Connect/HealthKit ist auf iOS bewusst deaktiviert (siehe [iOS-Build mit Xcode](#ios-build-mit-xcode)).
 
 Weitere Details: `ARCHITECTURE.md`, `BLUETOOTH_PROTOCOL.md`, `HEALTH_CONNECT.md`, `TASKS.md`.
 
