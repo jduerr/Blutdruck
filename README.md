@@ -48,7 +48,8 @@ Nur ein 10-Byte-Rohpaket wurde an einer echten Messung verglichen. Für neue Ger
 
 ## Voraussetzungen und Installation
 
-- Ausführliche reproduzierbare [Bauanleitung auf Deutsch und Englisch](BUILD.md), einschließlich signiertem Play-Store-AAB.
+- Sobald ein Release veröffentlicht ist, gibt es die installierbare Android-APK unter [GitHub Releases](https://github.com/jduerr/Blutdruck/releases).
+- [Bauanleitung auf Deutsch und Englisch](BUILD.md), einschließlich GitHub-APK und Play-Store-AAB.
 - Node.js 24.15+ (oder kompatible Node-22-Version), npm, JDK 17+ und Android SDK mit Plattform 37.
 - `npm ci`; `npm run build`; `npx cap sync android`; `cd android && ./gradlew assembleDebug`.
 - APK: `android/app/build/outputs/apk/debug/app-debug.apk`. Auf dem Android-Gerät z. B. mit `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` installieren.
@@ -113,4 +114,4 @@ Weitere Details: `ARCHITECTURE.md`, `BLUETOOTH_PROTOCOL.md`, `HEALTH_CONNECT.md`
 
 ## Veröffentlichung / Publishing
 
-Die Android-App-ID ist `de.whilecoffee.bpressurenewgenmedicalsamico`. Die alte Kennung `de.samico.bpmonitor` kann **nicht** durch ein Update mit der neuen App-ID ersetzt werden; bestehende Debug-Installationen und deren lokale Daten werden nicht automatisch übernommen. Vor dem ersten Play-Upload sind ein eigener sicher verwahrter Upload-Schlüssel, ein signiertes AAB, eine öffentlich erreichbare Datenschutzerklärung, Play-Console-Formulare (insbesondere Health-Apps/Health Connect und Datensicherheit), Store-Material und reale Gerätetests erforderlich. Der Upload und die GitHub-Veröffentlichung werden hier nicht automatisch vorgenommen. Einzelheiten und Prüfliste: [BUILD.md](BUILD.md#veröffentlichung--publication).
+Die Android-App-ID ist `de.whilecoffee.bpressurenewgenmedicalsamico`. Die alte Kennung `de.samico.bpmonitor` kann **nicht** durch ein Update mit der neuen App-ID ersetzt werden; bestehende Debug-Installationen und deren lokale Daten werden nicht automatisch übernommen. Vor dem ersten Play-Upload sind ein eigener sicher verwahrter Upload-Schlüssel, ein signiertes AAB, eine öffentlich erreichbare Datenschutzerklärung, Play-Console-Formulare (insbesondere Health-Apps/Health Connect und Datensicherheit), Store-Material und reale Gerätetests erforderlich. Ein Versions-Tag startet den GitHub-Workflow für die signierte APK. Einzelheiten zu GitHub, Google Play und F-Droid: [BUILD.md](BUILD.md).

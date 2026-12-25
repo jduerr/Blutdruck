@@ -22,12 +22,27 @@ npx cap sync android
 
 Ergebnis: `android/app/build/outputs/apk/debug/app-debug.apk`. Mit angeschlossenem Testgerät: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`. Ein Browserlauf (`npm start`) bietet kein produktives Bluetooth oder SQLite. Die APK ist **nicht** die für Play hochzuladende Release-Datei.
 
-### Signiertes Android App Bundle (AAB)
+### GitHub-Releases: installierbare APK
 
-Vor dem **ersten** Upload einen eigenen dauerhaften Upload-Schlüssel außerhalb des Repositories anlegen (z. B. mit `keytool -genkeypair -v -keystore /sicherer/ort/samico-upload.jks -alias samico-upload -keyalg RSA -keysize 3072 -validity 10000`). Den Schlüssel und die Passwörter sicher sichern; niemals in Git ablegen. Die vier Umgebungsvariablen nur in der lokalen Build-Sitzung oder als CI-Secrets setzen (keine Werte in Skripte oder Shell-History schreiben):
+Der Workflow [`android-release.yml`](.github/workflows/android-release.yml) baut für Tags der Form `v0.1.0` eine APK. Er prüft TypeScript und Tests, signiert die APK, verifiziert das erwartete Zertifikat und veröffentlicht `Blutdruck-v0.1.0.apk` unter **Releases**. Nur vertrauenswürdige Maintainer sollten Release-Tags erstellen können.
+
+1. In GitHub unter **Settings → Secrets and variables → Actions** zwei Repository-Secrets anlegen: `SAMICO_APP_KEYSTORE_BASE64` (App-Signier-Keystore als einzeiliges Base64, z. B. `base64 -w0` unter Linux) und `SAMICO_APP_KEYSTORE_PASSWORD` (Passwort des PKCS#12-Keystores). Der Alias ist `samico-app-signing`. Base64 ist keine Verschlüsselung. Keystore und Passwort auch unabhängig von GitHub sicher sichern.
+2. `versionName` in [`android/app/build.gradle`](android/app/build.gradle) auf die gewünschte Version setzen und `versionCode` für jedes Update erhöhen. Die Codes für GitHub und Play gemeinsam fortführen. Diese Änderung mitsamt Workflow committen und pushen.
+3. Den Tag auf dem vorgesehenen Commit erstellen und pushen, z. B. `git tag -a v0.1.0 -m "Blutdruck 0.1.0"` und `git push origin v0.1.0`. Der Tag muss zur `versionName` passen. Der Workflow erstellt den GitHub-Release nach erfolgreicher Prüfung.
+
+Lokal kann mit denselben unten gezeigten Gradle-Variablen und `./android/gradlew -p android assembleRelease` eine APK gebaut werden. Dafür den **App-Signierschlüssel** verwenden; Ergebnis: `android/app/build/outputs/apk/release/app-release.apk`.
+
+### Google Play und F-Droid
+
+- **Google Play:** Bei der Ersteinrichtung von Play App Signing den vorhandenen **App-Signierschlüssel** sicher importieren, wenn sich GitHub- und Play-Installationen gegenseitig aktualisieren lassen sollen. Voraussetzung sind dieselbe App-ID und bei Updates ein höherer `versionCode`. Für den Upload des AAB empfiehlt sich ein **separater Upload-Schlüssel**. Google prüft damit den Upload und signiert die ausgelieferte App mit dem App-Signierschlüssel. Der GitHub-Workflow veröffentlicht nur die APK.
+- **F-Droid:** Wenn F-Droid selbst signiert, sind direkte Updates zwischen diesem Build und GitHub/Play nicht möglich. Die gleiche Signatur ist grundsätzlich über [reproduzierbare Upstream-Builds](https://f-droid.org/docs/Reproducible_Builds/) möglich. Reproduzierbarkeit und die Aufnahme in den F-Droid-Katalog sind für dieses Projekt noch nicht geprüft.
+
+### Signiertes Android App Bundle (AAB) für Play
+
+Vor dem ersten Upload einen separaten dauerhaften Upload-Schlüssel außerhalb des Repositories anlegen (z. B. mit `keytool -genkeypair -v -keystore /sicherer/ort/samico-upload.p12 -alias samico-upload -keyalg RSA -keysize 3072 -validity 10000`). Die vier Umgebungsvariablen nur in der lokalen Build-Sitzung oder als CI-Secrets setzen (keine Werte in Skripte oder Shell-History schreiben):
 
 ```sh
-export SAMICO_UPLOAD_STORE_FILE=/sicherer/ort/samico-upload.jks
+export SAMICO_UPLOAD_STORE_FILE=/sicherer/ort/samico-upload.p12
 export SAMICO_UPLOAD_STORE_PASSWORD=...
 export SAMICO_UPLOAD_KEY_ALIAS=samico-upload
 export SAMICO_UPLOAD_KEY_PASSWORD=...
@@ -58,12 +73,26 @@ npx cap sync android
 
 Output: `android/app/build/outputs/apk/debug/app-debug.apk`. Install on a connected test device with `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`. Browser development (`npm start`) cannot access production Bluetooth or SQLite. **Do not upload the debug APK to Play.**
 
-### Signed Android App Bundle
+### GitHub releases: installable APK
 
-Create and back up your own permanent upload keystore **outside this repository**, e.g. with `keytool -genkeypair -v -keystore /secure/path/samico-upload.jks -alias samico-upload -keyalg RSA -keysize 3072 -validity 10000`. Supply its secrets locally or through CI secrets; do not put passwords in tracked files or shell history:
+The [Android Release workflow](.github/workflows/android-release.yml) builds, signs and verifies the APK when a tag such as `v0.1.0` is pushed. It publishes `Blutdruck-v0.1.0.apk` under **Releases**. Only trusted maintainers should be able to create release tags.
+
+1. In **Settings → Secrets and variables → Actions**, add the repository secrets `SAMICO_APP_KEYSTORE_BASE64` (the PKCS#12 app-signing keystore as single-line Base64) and `SAMICO_APP_KEYSTORE_PASSWORD`. The key alias is `samico-app-signing`. Keep a secure backup of both the keystore and its password outside GitHub.
+2. Update `versionName` and increase `versionCode` in [`android/app/build.gradle`](android/app/build.gradle). Keep a single increasing sequence of version codes across GitHub and Play. Commit and push, then create and push a matching tag on the intended commit, e.g. `git tag -a v0.1.0 -m "Blutdruck 0.1.0"` and `git push origin v0.1.0`.
+
+For a local APK, use the Gradle variables below with the **app-signing key** and run `./android/gradlew -p android assembleRelease`. The output is `android/app/build/outputs/apk/release/app-release.apk`.
+
+### Google Play and F-Droid
+
+- **Google Play:** When first setting up Play App Signing, import the existing **app-signing key** for compatibility with the GitHub APK. Cross-channel updates also require the same application ID and a higher `versionCode`. Use a separate **upload key** to sign the AAB sent to Play; Google signs the distributed package with the app-signing key. The GitHub workflow publishes the APK only.
+- **F-Droid:** If F-Droid signs the APK with its own key, it cannot update installations from GitHub or Play in place, or vice versa. [Reproducible upstream builds](https://f-droid.org/docs/Reproducible_Builds/) can preserve the upstream signature; reproducibility and catalog admission have yet to be verified.
+
+### Signed Android App Bundle for Play
+
+Create and back up a separate upload keystore **outside this repository**, e.g. with `keytool -genkeypair -v -keystore /secure/path/samico-upload.p12 -alias samico-upload -keyalg RSA -keysize 3072 -validity 10000`. Supply its secrets locally or through CI secrets; do not put passwords in tracked files or shell history:
 
 ```sh
-export SAMICO_UPLOAD_STORE_FILE=/secure/path/samico-upload.jks
+export SAMICO_UPLOAD_STORE_FILE=/secure/path/samico-upload.p12
 export SAMICO_UPLOAD_STORE_PASSWORD=...
 export SAMICO_UPLOAD_KEY_ALIAS=samico-upload
 export SAMICO_UPLOAD_KEY_PASSWORD=...
@@ -75,7 +104,7 @@ Output: `android/app/build/outputs/bundle/release/app-release.aab`. Release task
 ## Veröffentlichung / Publication
 
 - **App-ID:** `de.whilecoffee.bpressurenewgenmedicalsamico` (Capacitor, Gradle, native Java/Resources). Die frühere `de.samico.bpmonitor`-Debug-App ist eine **andere App**; ein Update einschließlich lokaler SQLite-Daten ist nicht möglich. / The former debug package is a **different app**; upgrades do not transfer local data.
-- Vor öffentlicher Freigabe Quellcode auf Geheimnisse und reale Gesundheitsdaten prüfen. `.gitignore` schließt Build-Ausgaben und übliche Key-Dateien aus; es ist **keine** Sicherheitsprüfung. `git init`, mit `git status --short` und `git diff --cached --stat` die Auswahl prüfen, committen und selbst in ein eigenes GitHub-Repository pushen. / Audit all files before `git init`, review staging, commit and push to your own GitHub repository.
+- Vor öffentlicher Freigabe Quellcode auf Geheimnisse und reale Gesundheitsdaten prüfen. `.gitignore` schließt Build-Ausgaben und übliche Key-Dateien aus; es ist **keine** Sicherheitsprüfung. Mit `git status --short` und `git diff --cached --stat` die Auswahl vor Commit und Push prüfen. / Audit all files and review staging before committing and pushing.
 - Die lokale Datenschutzseite `src/privacypolicy.html` zusätzlich als **öffentliche, nicht editierbare HTML-Seite** unter einer dauerhaft erreichbaren HTTPS-URL hosten (z. B. GitHub Pages) und diese URL in der Play Console hinterlegen. Die lokale `file://`-Seite genügt **nicht**. / Host the local privacy policy at a stable public HTTPS HTML URL for Play; a bundled `file://` page is insufficient.
 - Im Play Console Formular für **Health-Apps**, **Health Connect**, **Datensicherheit**, Berechtigungen und Zielgruppe wahrheitsgemäß ausfüllen. Bluetooth/Health-Berechtigungen begründen; keine medizinische Zulassung, Diagnostik oder verifizierte Fremdgeräte-Kompatibilität behaupten. Store-Grafiken/Beschreibung, öffentliches Support-/Kontaktangebot, eventuelle Testanforderungen und Play App Signing vorbereiten. / Complete health/data-safety declarations accurately, provide listing assets and support contact, and use Play App Signing.
 - Den Hinweis aus dem README zur **vollständigen Unabhängigkeit von „newgen medicals“, „SAMICO“, „SAMICO BP“ und PEARL** auch in die öffentliche Store-Beschreibung übernehmen; diese Namen sind keine Eigenmarken des App-Urhebers. / Include the README's explicit non-affiliation notice for these third-party names in the public store listing as well.

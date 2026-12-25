@@ -14,7 +14,7 @@ android {
         applicationId "de.whilecoffee.bpressurenewgenmedicalsamico"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "0.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,7 +22,7 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // Release credentials are supplied locally/through CI; never commit an upload key.
+    // Supply the appropriate release key locally or through CI; never commit it.
     def uploadStore = System.getenv('SAMICO_UPLOAD_STORE_FILE')
     def uploadStorePassword = System.getenv('SAMICO_UPLOAD_STORE_PASSWORD')
     def uploadKeyAlias = System.getenv('SAMICO_UPLOAD_KEY_ALIAS')
