@@ -43,7 +43,7 @@ export class DatabaseService {
   private connection?: SQLiteDBConnection;
   private opening?: Promise<SQLiteDBConnection>;
   async db(): Promise<SQLiteDBConnection> {
-    if (!Capacitor.isNativePlatform()) throw new Error('SQLite steht nur im Android-Build bereit. Browser: nur isolierter Simulationsmodus.');
+    if (!Capacitor.isNativePlatform()) throw new Error('SQLite steht nur in der nativen App (Android/iOS) bereit. Browser: nur isolierter Simulationsmodus.');
     if (this.connection) return this.connection;
     this.opening ??= this.open();
     try { return await this.opening; } catch (error) { this.opening = undefined; throw error; }
