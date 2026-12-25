@@ -72,3 +72,9 @@ Quelle: `PROJECT_SPEC.md`. `[x]` bedeutet implementiert und geprüft; technische
 - [x] Zweistufiger Assistent legt beim ersten Android-Start ohne vorhandene Profile ein lokales Standardprofil an. Das README beschreibt die Einrichtung; der Hinweis zur früheren App-ID ist entfernt.
 - [x] TypeScript, Produktionsbuild, 31 Tests, Capacitor-Sync und Android-Debug-Build erfolgreich. Mobile Browserprüfung mit simulierter Android-Bridge: Pflichtfeld, Wiederholen nach Speicherfehler, Wechsel zur Messansicht und erneuter Start geprüft.
 - [ ] Assistent bei frischer Installation auf realem Android-Gerät prüfen.
+
+## Patch v0.2.1: Messungsdetail
+
+- [x] Asynchron geladenen Datensatz der Detailseite als Angular-Signal bereitgestellt, damit die Ansicht beim ersten Öffnen aktualisiert wird, ohne Pull-to-refresh.
+- [x] Regressionstest für erstes und erneutes Betreten der Detailseite ergänzt; TypeScript, 32 Unit-Tests, Produktionsbuild, Android-/iOS-Capacitor-Sync und Android-Debug-Build bestehen.
+- [ ] Anzeige auf einem realen Android-/iOS-Gerät nach Installation prüfen; der Test simuliert den asynchronen Repository-Aufruf, nicht die native SQLite-Bridge.
