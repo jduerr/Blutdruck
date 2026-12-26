@@ -11,7 +11,7 @@ import { ActivityService } from '../../core/services/activity.service';
 @Component({selector:'app-health-connect',templateUrl:'./health-connect.page.html',styleUrls:['./health-connect.page.scss'],standalone:false})
 export class HealthConnectPage {
   profiles: Profile[] = []; available = false; authorized = false; readAuthorized = false; importing = false; syncing = false; message = '';
-  importProgress = ''; syncProgress = '';
+  importProgress = ''; importBreakdown = ''; syncProgress = '';
   importProfileId: string | null = null;
   constructor(readonly settings: SettingsService,readonly sync: SyncService,private readonly profilesRepo: ProfileRepository,
     private readonly health: HealthConnectService,private readonly i18n: I18nService,
@@ -76,6 +76,7 @@ export class HealthConnectPage {
     if (!this.importProfileId || this.importing) return;
     this.importing = true;
     this.importProgress = this.i18n.t('Health Connect wird gelesen …');
+    this.importBreakdown = '';
     const task = this.activity.start(this.importProgress);
     try {
       const result = await this.importer.importRecent(this.importProfileId,(current,total)=>{
@@ -84,6 +85,8 @@ export class HealthConnectPage {
       });
       this.message = this.i18n.t('Importiert: {imported} · übersprungen: {skipped}',{imported:result.imported,skipped:result.skipped});
       this.importProgress = this.message;
+      this.importBreakdown = this.i18n.t('Übersprungen: {own} eigene · {existing} bereits importierte · {invalid} ungültige Einträge.',
+        {own:result.own,existing:result.existing,invalid:result.invalid});
       await this.activity.toast(this.message);
     } catch (error) {
       this.importProgress = `${this.i18n.t('Import fehlgeschlagen')}: ${String(error)}`;

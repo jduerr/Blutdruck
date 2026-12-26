@@ -19,6 +19,7 @@
 <ion-select-option *ngFor="let p of profiles" [value]="p.id">{{p.name}}</ion-select-option></ion-select></ion-item>
 <ion-button (click)="importRecent()" [disabled]="!available || !readAuthorized || !importProfileId || importing">{{'Letzte 30 Tage importieren' | t}}</ion-button>
 <p *ngIf="importProgress" role="status" aria-live="polite">{{importProgress}}</p>
+<p *ngIf="importBreakdown">{{importBreakdown}}</p>
 </ion-card-content></ion-card>
 <ion-card><ion-card-header><ion-card-title>Samsung Health</ion-card-title></ion-card-header><ion-card-content>
 <p>{{'Installiere bzw. aktiviere Health Connect. Erteile dieser App Schreibrechte für Blutdruck und Puls. Prüfe in Samsung Health, ob „Health Connect“ als Datenquelle freigegeben ist.' | t}}</p>

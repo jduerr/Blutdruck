@@ -1,2 +1,98 @@
-ion-card-title { color: var(--app-systolic); }
-ion-card-content p { overflow-wrap: anywhere; }
+.detail-page { max-width: 700px; }
+.page-intro h1 { font-size: clamp(1.45rem, 5vw, 2rem); }
+
+.values-card {
+  background: linear-gradient(145deg, var(--app-surface-strong-glass), var(--app-surface) 68%);
+  ion-card-content { padding: 22px 18px 26px; }
+}
+.values-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 5px 24px;
+  ion-icon { font-size: 24px; color: var(--ion-color-primary); }
+}
+.values-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 4px 3px;
+  text-align: center;
+  &:not(:last-child) { border-right: 1px solid var(--app-border); }
+  strong { margin: 9px 0 3px; font-size: clamp(1.85rem, 9vw, 3.25rem); letter-spacing: -.06em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .metric-label { color: var(--app-muted); font-weight: 720; font-size: clamp(.7rem, 2.8vw, .84rem); }
+  .metric-unit { color: var(--app-muted); font-size: .75rem; }
+}
+.metric-sys strong { color: var(--app-systolic); }
+.metric-dia strong { color: var(--app-diastolic); }
+.metric-pulse strong { color: var(--app-pulse); }
+
+.context-card ion-card-content { padding: 4px 20px; }
+.context-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 0;
+  &:not(:last-child) { border-bottom: 1px solid var(--app-border); }
+  > div { min-width: 0; }
+  .context-icon { display: grid; place-items: center; flex: 0 0 39px; height: 39px; border-radius: 12px; color: var(--ion-color-primary); background: var(--app-glow); font-size: 20px; }
+  .context-label { display: block; margin-bottom: 4px; color: var(--app-muted); font-size: .78rem; }
+  strong { display: block; color: var(--app-text); font-size: .98rem; font-weight: 680; overflow-wrap: anywhere; }
+}
+
+.note-card ion-card-content { padding: 18px 20px 20px; }
+.note-card ion-textarea {
+  --background: var(--app-surface-strong-glass);
+  --padding-start: 14px;
+  --padding-end: 14px;
+  --padding-top: 12px;
+  --padding-bottom: 12px;
+  color: var(--app-text);
+  margin-bottom: 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+}
+.note-card ion-button { margin: 0; }
+
+.technical-panel {
+  margin-top: 26px;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: 20px;
+  background: var(--app-surface);
+  backdrop-filter: blur(20px);
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 58px;
+    padding: 14px 18px;
+    color: var(--app-text);
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    ion-icon { flex: 0 0 auto; color: var(--ion-color-primary); font-size: 20px; }
+    .chevron { margin-left: auto; font-size: 17px; transition: transform .2s ease; }
+  }
+  summary::-webkit-details-marker { display: none; }
+  &[open] .chevron { transform: rotate(180deg); }
+}
+.technical-content {
+  padding: 4px 18px 18px;
+  border-top: 1px solid var(--app-border);
+  p { color: var(--app-muted); font-size: .85rem; line-height: 1.5; }
+  dl { margin: 0; }
+  dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--app-border); font-size: .84rem; }
+  dl > div:last-child { border-bottom: 0; }
+  dt { color: var(--app-muted); }
+  dd { margin: 0; color: var(--app-text); text-align: right; overflow-wrap: anywhere; }
+}
+.delete-button { margin: 22px 0 0; --border-color: var(--ion-color-danger); --color: var(--ion-color-danger); }
+.empty-panel ion-icon { display: block; margin: 0 auto 8px; color: var(--ion-color-primary); font-size: 29px; }
+
+@media (max-width: 359px) {
+  .values-card ion-card-content { padding-inline: 12px; }
+  .metric .metric-label { font-size: .68rem; }
+}

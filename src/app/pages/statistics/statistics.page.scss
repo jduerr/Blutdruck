@@ -19,4 +19,15 @@
 }
 .chart { height: 245px; position: relative; }
 .empty-panel ion-icon { color: var(--ion-color-primary); font-size: 30px; }
+.home-orientation {
+  ion-card-content { padding: 22px; }
+  .home-result { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0; }
+  .home-result strong { color: var(--app-text); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+  ion-chip { --background: var(--app-surface-strong); --color: var(--app-text); font-weight: 720; }
+  ion-chip.above-reference { --background: var(--app-glow); --color: var(--app-systolic); }
+  p { color: var(--app-muted); line-height: 1.45; }
+  .orientation-note { border-top: 1px solid var(--app-border); padding-top: 14px; }
+  a { color: var(--ion-color-primary); font-size: .85rem; overflow-wrap: anywhere; }
+}
+.orientation-hint { margin: 0 4px 20px; color: var(--app-muted); font-size: .85rem; }
 @media (max-width: 390px) { .stats-grid { gap: 5px; } .metric-card ion-card-content { padding: 13px 10px; } .metric-card .eyebrow { font-size: .58rem; } }

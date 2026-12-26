@@ -297,7 +297,7 @@ Prüfe die Paketlänge und technische Plausibilität.
 
 Unbekannte Pakete separat im Diagnosebereich anzeigen.
 
-Keine medizinischen Bewertungen oder Diagnosen ableiten.
+Aus einzelnen BLE-Paketen keine medizinischen Bewertungen oder Diagnosen ableiten. Die ausdrücklich freigegebene Orientierung aus einem vollständigen 7-Tage-Heimmittel ist separat in Abschnitt 8 geregelt.
 
 # 6. Tab 1 – Messung und automatische Verbindung
 
@@ -509,6 +509,14 @@ Bei fehlenden Messwerten sinnvolle leere Zustände anzeigen.
 
 Keine medizinischen Diagnosen oder Therapieempfehlungen.
 
+## Orientierende Einordnung von Heimmittelwerten (ausdrücklich freigegebene Erweiterung)
+
+Quelle: [Nationale VersorgungsLeitlinie Hypertonie, Version 1 (2023), Kapitel 3, Tabelle 4](https://www.nvl-programm.de/themen/hypertonie/version-1/kapitel-3). Für Heimblutdruckmessungen nennt sie den Mittelwert über sieben Tage (morgens und abends je zweimal) und einen Cut-off von **135/85 mmHg**. Praxiswerte haben andere Grenzen. Die App kann Ruhe, Haltung, Messabstand und Gerätegenauigkeit nicht nachweisen; das BLE-Paketformat wurde erst anhand einer realen Messung bestätigt.
+
+- Nur die sieben aufeinanderfolgenden Kalendertage bis zur letzten BLE-Messung mit mindestens zwei BLE-Werten morgens (vor 12 Uhr) und zwei abends (ab 18 Uhr) **pro Tag**, ausschließlich innerhalb eines ausdrücklich ausgewählten Profils. Manuelle, aus Health Connect importierte und unzugeordnete Messungen zählen nicht. Zwischenzeitliche Messungen zählen nicht zum Heimmittel. Im PDF werden geeignete Profile getrennt ausgewertet.
+- Mittelwert aus den eingeschlossenen SYS- und DIA-Werten getrennt berechnen. Ab **135 systolisch oder 85 diastolisch** lediglich „Ab 135/85“, andernfalls „Unter 135/85“ als **Orientierung** anzeigen; keine Diagnosenamen, Niedrig-/Schweregrade, Therapiehinweise, Warn- oder Entwarnsignale aus Einzelmessungen ableiten.
+- Bei unvollständiger Erhebung keine Einordnung zeigen. Die Bedingung, die Quelle und „keine Diagnose“ stets gut sichtbar erklären. Keine persistierte medizinische Klassifikation; Anzeige und PDF berechnen dieselbe Orientierung aus lokalen Rohwerten. Kein Einfluss auf Health Connect.
+
 # 9. Tab 4 – Einstellungen
 
 Unterteile die Einstellungen in folgende Gruppen.
@@ -564,6 +572,7 @@ Health Connect übertragen.
 - CSV-Export
 - JSON-Backup
 - JSON-Import mit Validierung
+- MedM-BP-CSV-Import (UTF-8/BOM, `Datum,Zeit,Sys,Dia,Puls,Position,Arm,Quelle`) mit ausdrücklicher Zielprofilwahl und Bestätigung vor dem Speichern. Lokale Datums-/Uhrzeit ohne mitgelieferte Zeitzone als lokale Telefonzeit interpretieren; technisch ungültige Zeilen zurückweisen, wiederholte identische Quellzeilen nicht erneut anlegen. Quelle als `medm` kenntlich machen, Position/Arm/MedM-Quelle übernehmen. MedM-Importe nicht an Health Connect senden und nicht für die 7-Tage-BLE-Heimmittel-Orientierung verwenden; keine persönlichen Beispielwerte in Repository oder Tests.
 - Datenbank zurücksetzen mit Sicherheitsabfrage
 - Anzahl gespeicherter Messungen
 - Speicherverbrauch

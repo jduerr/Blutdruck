@@ -13,7 +13,7 @@ export interface Measurement {
   rawHex: string | null;
   header: number | null;
   unknownValue: number | null;
-  source: 'BLE' | 'manual' | 'healthConnect';
+  source: 'BLE' | 'manual' | 'healthConnect' | 'medm';
   note: string | null;
   bloodPressureSyncStatus: SyncStatus;
   heartRateSyncStatus: SyncStatus;

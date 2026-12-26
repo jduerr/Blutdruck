@@ -61,6 +61,20 @@ describe('Health-Connect-Queue', () => {
     expect(h.write).not.toHaveBeenCalled();
     expect(h.run).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM sync_queue'),['m-health','bloodPressure']);
   });
+  it('importierte MedM-CSV-Werte weder sofort noch beim Nachholen an Health Connect sendet', async () => {
+    const h = harness('person-a');
+    const imported = {id:'m-medm',profileId:'person-a',source:'medm'} as Measurement;
+    await h.sync.enqueue(imported);
+    vi.mocked(h.repo.all).mockResolvedValue([imported]);
+    await h.sync.queueExisting();
+    expect(h.write).not.toHaveBeenCalled();
+    expect(h.run).not.toHaveBeenCalledWith(expect.stringContaining('INSERT'),expect.anything());
+    h.query.mockResolvedValue({values:[{measurementId:'m-medm',kind:'bloodPressure',attempts:0}]});
+    h.get.mockResolvedValue(imported);
+    await h.sync.process();
+    expect(h.write).not.toHaveBeenCalled();
+    expect(h.run).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM sync_queue'),['m-medm','bloodPressure']);
+  });
   it('meldet fehlende Schreibrechte statt eine leere Synchronisierung als erfolgreich auszugeben', async () => {
     const h = harness('person-a');
     vi.mocked(h.health.authorized).mockResolvedValue(false);

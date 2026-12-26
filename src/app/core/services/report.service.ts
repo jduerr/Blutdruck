@@ -3,6 +3,7 @@ import type { PDFPage, PDFFont, RGB } from 'pdf-lib';
 import { Measurement } from '../models/measurement.model';
 import { AppLanguage } from '../models/settings.model';
 import { translate } from '../i18n/translations';
+import { HomeBloodPressureService } from './home-blood-pressure.service';
 
 const A4_WIDTH = 595.28;
 const A4_HEIGHT = 841.89;
@@ -22,6 +23,7 @@ function chartSamples(entries: ReportEntry[]): ReportEntry[] {
 
 @Injectable({ providedIn: 'root' })
 export class ReportService {
+  constructor(private readonly homePressure: HomeBloodPressureService) {}
   async create(entries: ReportEntry[], description: string, generatedAt = new Date(), iconBytes?: Uint8Array,
     language: AppLanguage = 'de', fontBytes?: ReportFonts): Promise<Uint8Array> {
     const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
@@ -147,9 +149,48 @@ export class ReportService {
       if (hasNote) text(fit(`${t('Notiz')}: ${m.note!.replace(/\s+/g,' ')}`,regular,7.8,A4_WIDTH-2*MARGIN-22),MARGIN+9,y-34,7.8,regular,muted);
       y -= rowHeight;
     }
+    // Assess each assigned profile independently; never classify individual
+    // measurements or merge readings from different people.
+    const assessments = [...new Set(data.map(entry => entry.measurement.profileId).filter((id): id is string => Boolean(id)))]
+      .map(profileId => {
+        const assessment = this.homePressure.assess(data.map(entry => entry.measurement),profileId);
+        const profile = data.find(entry => entry.measurement.profileId === profileId)?.profile ?? profileId;
+        return assessment ? {assessment,profile} : null;
+      }).filter((value): value is NonNullable<typeof value> => value !== null);
+    if (assessments.length) {
+      page = pdf.addPage([A4_WIDTH,A4_HEIGHT]);
+      top(true);
+      text(t('7-Tage-Heimmittel · Orientierung'),MARGIN,y,16,bold,ink);
+      y -= 28;
+      text(fit(t('Nur Richtwert für Heimmessungen, keine Diagnose.'),regular,9,A4_WIDTH-2*MARGIN),MARGIN,y,9,regular,muted);
+      y -= 15;
+      text(fit(t('Nur Bluetooth-Werte eines Profils; Messbedingungen und Gerätewerte nicht medizinisch geprüft.'),regular,9,A4_WIDTH-2*MARGIN),MARGIN,y,9,regular,muted);
+      y -= 15;
+      text(fit(t('7 Tage · pro Tag 2 Messungen vor 12 Uhr und 2 ab 18 Uhr'),regular,9,A4_WIDTH-2*MARGIN),MARGIN,y,9,regular,muted);
+      y -= 15;
+      text(fit(t('Quelle: Nationale VersorgungsLeitlinie Hypertonie, Kapitel 3'),regular,8,A4_WIDTH-2*MARGIN),MARGIN,y,8,regular,muted);
+      y -= 14;
+      text('www.nvl-programm.de/themen/hypertonie/version-1/kapitel-3',MARGIN,y,8,regular,muted);
+      y -= 30;
+      for (const {assessment,profile} of assessments) {
+        if (y - 72 < TABLE_BOTTOM) {
+          page = pdf.addPage([A4_WIDTH,A4_HEIGHT]);
+          top(true);
+        }
+        page.drawRectangle({x:MARGIN,y:y-63,width:A4_WIDTH-2*MARGIN,height:76,color:pale,borderColor:grid,borderWidth:.8});
+        text(fit(profile,bold,11,A4_WIDTH-2*MARGIN-26),MARGIN+12,y-3,11,bold,ink);
+        const values = `${new Intl.NumberFormat(locale,{maximumFractionDigits:1,minimumFractionDigits:1}).format(assessment.systolic)} / ${new Intl.NumberFormat(locale,{maximumFractionDigits:1,minimumFractionDigits:1}).format(assessment.diastolic)} mmHg`;
+        text(values,MARGIN+12,y-26,15,bold,ink);
+        const status = assessment.range === 'atOrAboveReference' ? t('Ab 135/85') : t('Unter 135/85');
+        text(fit(status,bold,9,148),A4_WIDTH-MARGIN-160,y-26,9,bold,assessment.range === 'atOrAboveReference' ? coral : muted);
+        text(`${new Date(assessment.start).toLocaleDateString(locale)} – ${new Date(assessment.end).toLocaleDateString(locale)} · ${assessment.count} ${t('Messungen')}`,
+          MARGIN+12,y-46,8,regular,muted);
+        y -= 91;
+      }
+    }
     for (const [index,current] of pdf.getPages().entries()) {
       current.drawLine({start:{x:MARGIN,y:55},end:{x:A4_WIDTH-MARGIN,y:55},thickness:.8,color:rgb(.86,.76,.73)});
-      current.drawText(fit(t('Persönliche Messdaten · keine medizinische Bewertung'),regular,8,A4_WIDTH-2*MARGIN-50), {x:MARGIN,y:36,size:8,font:regular,color:muted});
+      current.drawText(fit(t('Orientierung · keine Diagnose oder Therapieempfehlung'),regular,8,A4_WIDTH-2*MARGIN-50), {x:MARGIN,y:36,size:8,font:regular,color:muted});
       current.drawText(`${index+1} / ${pdf.getPageCount()}`,{x:A4_WIDTH-MARGIN-31,y:36,size:8,font:regular,color:muted});
     }
     return pdf.save();

@@ -14,7 +14,7 @@
   <div *ngFor="let group of groups" class="day-group"><h2 class="section-title">{{group.day}}</h2>
     <ion-list class="glass-panel"><ion-item *ngFor="let m of group.items" [routerLink]="['/tabs/detail',m.id]" detail>
       <ion-label><h3><span class="sys-value">{{m.systolic}}</span> <span>/</span> <span class="dia-value">{{m.diastolic}}</span> <small>mmHg</small><span class="pulse-mini">{{m.pulse ?? '–'}}<span *ngIf="m.pulse !== null"> /min</span></span></h3>
-      <p>{{m.timestamp | measurementDate}} · {{m.source === 'healthConnect' ? 'Health Connect' : m.source === 'manual' ? ('Manuell' | t) : (m.deviceName || 'SAMICO BP')}}</p>
+      <p>{{m.timestamp | measurementDate}} · {{m.source === 'healthConnect' ? 'Health Connect' : m.source === 'medm' ? 'MedM BP' : m.source === 'manual' ? ('Manuell' | t) : (m.deviceName || 'SAMICO BP')}}</p>
       <p>{{profileName(m.profileId)}} · Health Connect: {{syncStatus(m.bloodPressureSyncStatus)}}</p></ion-label>
     </ion-item></ion-list>
   </div>

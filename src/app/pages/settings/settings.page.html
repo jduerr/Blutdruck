@@ -26,5 +26,15 @@
   <ion-button (click)="export('csv')">{{'CSV exportieren' | t}}</ion-button><ion-button (click)="export('backup')">{{'JSON-Backup' | t}}</ion-button>
   </div>
   <ion-item class="glass-panel"><ion-label>{{'JSON-Backup importieren' | t}}</ion-label><input type="file" accept=".json,application/json" (change)="importBackup($event)" [attr.aria-label]="'JSON-Backup wählen' | t"></ion-item>
+  <ion-card class="export-card"><ion-card-header><ion-card-title>{{'MedM BP CSV importieren' | t}}</ion-card-title></ion-card-header><ion-card-content>
+    <p>{{'Liest eine MedM-BP-CSV-Datei nur lokal ein. Wähle das persönliche Zielprofil; importierte Werte werden nicht automatisch an Health Connect gesendet. Datum und Uhrzeit gelten in der lokalen Zeitzone des Telefons.' | t}}</p>
+    <ion-item><ion-select [label]="'Zielprofil für MedM-Import' | t" [cancelText]="'Abbrechen' | t" [(ngModel)]="medmProfileId">
+      <ion-select-option *ngFor="let p of profiles" [value]="p.id">{{p.name}}</ion-select-option>
+    </ion-select></ion-item>
+    <ion-item><ion-label>{{'MedM-CSV-Datei wählen' | t}}</ion-label>
+      <input type="file" accept=".csv,.txt,text/csv,text/plain" [disabled]="!medmProfileId || importingMedm"
+        (change)="chooseMedmFile($event)" [attr.aria-label]="'MedM-CSV-Datei wählen' | t">
+    </ion-item>
+  </ion-card-content></ion-card>
   <p>{{message}}</p><ion-button fill="outline" color="danger" (click)="reset()">{{'Datenbank zurücksetzen' | t}}</ion-button>
 </div></ion-content>

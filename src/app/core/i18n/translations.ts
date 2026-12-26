@@ -3,6 +3,24 @@ import { AppLanguage } from '../models/settings.model';
 // German source text is the fallback; the order is English, French, Italian, Spanish, Czech.
 const messages: Record<string, readonly [string,string,string,string,string]> = {
   'Messung': ['Measurement','Mesure','Misurazione','Medición','Měření'],
+  'Messungsdetails': ['Measurement details','Détails de la mesure','Dettagli della misurazione','Detalles de la medición','Podrobnosti měření'],
+  'Systolisch': ['Systolic','Systolique','Sistolica','Sistólica','Systolický'],
+  'Diastolisch': ['Diastolic','Diastolique','Diastolica','Diastólica','Diastolický'],
+  'Nicht vorhanden': ['Not available','Non disponible','Non disponibile','No disponible','Není k dispozici'],
+  'Zur Messung': ['About this measurement','À propos de la mesure','Informazioni sulla misurazione','Sobre la medición','O měření'],
+  'Optional eine Notiz ergänzen': ['Add an optional note','Ajouter une note facultative','Aggiungi una nota facoltativa','Añade una nota opcional','Přidat volitelnou poznámku'],
+  'Technische Details': ['Technical details','Détails techniques','Dettagli tecnici','Detalles técnicos','Technické údaje'],
+  'Geräte-ID': ['Device ID','Identifiant de l’appareil','ID dispositivo','ID del dispositivo','ID zařízení'],
+  'Die Rohdaten und unbekannten Felder werden zur Diagnose unverändert angezeigt.': [
+    'Raw data and unknown fields are shown unchanged for diagnostics.',
+    'Les données brutes et les champs inconnus sont affichés tels quels pour le diagnostic.',
+    'I dati grezzi e i campi sconosciuti sono mostrati senza modifiche per la diagnostica.',
+    'Los datos sin procesar y los campos desconocidos se muestran sin cambios para el diagnóstico.',
+    'Surová data a neznámá pole se pro diagnostiku zobrazují beze změny.'
+  ],
+  'Messung löschen': ['Delete measurement','Supprimer la mesure','Elimina misurazione','Eliminar medición','Smazat měření'],
+  'Messung nicht gefunden.': ['Measurement not found.','Mesure introuvable.','Misurazione non trovata.','Medición no encontrada.','Měření nenalezeno.'],
+  'Messung konnte nicht geladen werden.': ['Could not load measurement.','Impossible de charger la mesure.','Impossibile caricare la misurazione.','No se pudo cargar la medición.','Měření se nepodařilo načíst.'],
   'Messungen': ['Measurements','Mesures','Misurazioni','Mediciones','Měření'],
   'Historie': ['History','Historique','Cronologia','Historial','Historie'],
   'Auswertung': ['Insights','Analyse','Analisi','Análisis','Přehled'],
@@ -115,6 +133,60 @@ const messages: Record<string, readonly [string,string,string,string,string]> = 
   'Log kopieren': ['Copy log','Copier le journal','Copia registro','Copiar registro','Kopírovat záznam'],
   'Log löschen': ['Clear log','Effacer le journal','Cancella registro','Borrar registro','Smazat záznam'],
   'Verstehen, nicht bewerten': ['Understand, not judge','Comprendre, sans juger','Comprendere, non giudicare','Comprender, sin juzgar','Porozumět, nehodnotit'],
+  'Orientierung statt Diagnose': ['Guidance, not a diagnosis','Repère, pas diagnostic','Orientamento, non diagnosi','Orientación, no diagnóstico','Orientační údaj, ne diagnóza'],
+  '7-Tage-Heimmittel · Orientierung': ['7-day home average · guidance','Moyenne à domicile sur 7 jours · repère','Media domiciliare di 7 giorni · orientamento','Media en casa de 7 días · orientación','Sedmidenní domácí průměr · orientační údaj'],
+  'Ab 135/85': ['At or above 135/85','À partir de 135/85','Da 135/85','Desde 135/85','135/85 a více'],
+  'Unter 135/85': ['Below 135/85','Sous 135/85','Sotto 135/85','Por debajo de 135/85','Pod 135/85'],
+  'Für diese Orientierung fehlen sieben aufeinanderfolgende Tage mit jeweils zwei Bluetooth-Messungen vor 12 Uhr und zwei ab 18 Uhr.': [
+    'This guidance needs seven consecutive days with two Bluetooth readings before noon and two after 6 pm each day.',
+    'Ce repère nécessite sept jours consécutifs avec deux mesures Bluetooth avant midi et deux à partir de 18 h chaque jour.',
+    'Per questo orientamento servono sette giorni consecutivi con due misurazioni Bluetooth prima di mezzogiorno e due dalle 18 ogni giorno.',
+    'Esta orientación requiere siete días seguidos con dos mediciones Bluetooth antes del mediodía y dos a partir de las 18 h cada día.',
+    'Pro tento orientační údaj je třeba sedm po sobě jdoucích dnů, každý den dvě měření přes Bluetooth před polednem a dvě od 18 hodin.'
+  ],
+  'Ab 135/85 bedeutet: Mindestens einer der beiden Mittelwerte erreicht den Referenzwert. Nur Richtwert für Heimmessungen, keine Diagnose. Messbedingungen und Gerätewerte werden nicht medizinisch geprüft. Manuelle, importierte und unzugeordnete Messungen bleiben unberücksichtigt.': [
+    'At or above 135/85 means at least one of the two averages reaches the reference. Home-measurement guidance only, not a diagnosis. Measurement conditions and device readings are not medically verified. Manual, imported and unassigned readings are excluded.',
+    'À partir de 135/85 signifie qu’au moins une des deux moyennes atteint le seuil. Repère pour les mesures à domicile, pas un diagnostic. Les conditions de mesure et les valeurs de l’appareil ne sont pas vérifiées médicalement. Mesures manuelles, importées et non attribuées exclues.',
+    'Da 135/85 significa che almeno una delle due medie raggiunge il riferimento. Solo orientamento per misurazioni a casa, non una diagnosi. Condizioni di misura e valori del dispositivo non sono verificati clinicamente. Misurazioni manuali, importate e non assegnate escluse.',
+    'Desde 135/85 significa que al menos una de las dos medias alcanza la referencia. Solo orientación para mediciones en casa, no un diagnóstico. No se verifican clínicamente las condiciones ni las lecturas del dispositivo. Se excluyen mediciones manuales, importadas y sin asignar.',
+    '135/85 a více znamená, že alespoň jeden ze dvou průměrů dosáhl orientační hranice. Pouze orientační údaj pro domácí měření, nikoli diagnóza. Podmínky měření ani údaje přístroje nejsou lékařsky ověřeny. Ruční, importovaná a nepřiřazená měření jsou vyloučena.'
+  ],
+  'Nur Richtwert für Heimmessungen, keine Diagnose.': ['Home-measurement reference only, not a diagnosis.','Repère pour les mesures à domicile, pas un diagnostic.','Solo riferimento per misurazioni a casa, non una diagnosi.','Solo referencia para mediciones en casa, no un diagnóstico.','Pouze orientační hodnota pro domácí měření, nikoli diagnóza.'],
+  'Nur Bluetooth-Werte eines Profils; Messbedingungen und Gerätewerte nicht medizinisch geprüft.': [
+    'Bluetooth readings from one profile only; measurement conditions and device readings not medically verified.',
+    'Uniquement les mesures Bluetooth d’un profil ; conditions et valeurs de l’appareil non vérifiées médicalement.',
+    'Solo misurazioni Bluetooth di un profilo; condizioni e valori del dispositivo non verificati clinicamente.',
+    'Solo mediciones Bluetooth de un perfil; condiciones y lecturas del dispositivo no verificadas clínicamente.',
+    'Pouze měření přes Bluetooth z jednoho profilu; podmínky a hodnoty přístroje nejsou lékařsky ověřeny.'
+  ],
+  '7 Tage · pro Tag 2 Messungen vor 12 Uhr und 2 ab 18 Uhr': [
+    '7 days · 2 readings before noon and 2 after 6 pm each day',
+    '7 jours · 2 mesures avant midi et 2 à partir de 18 h chaque jour',
+    '7 giorni · ogni giorno 2 misurazioni prima delle 12 e 2 dalle 18',
+    '7 días · 2 mediciones antes de las 12 y 2 a partir de las 18 cada día',
+    '7 dní · každý den 2 měření před polednem a 2 od 18 hodin'
+  ],
+  'Quelle: Nationale VersorgungsLeitlinie Hypertonie, Kapitel 3': [
+    'Source: German National Guideline on Hypertension, chapter 3',
+    'Source : directive allemande sur l’hypertension, chapitre 3',
+    'Fonte: linea guida nazionale tedesca sull’ipertensione, capitolo 3',
+    'Fuente: guía nacional alemana sobre hipertensión, capítulo 3',
+    'Zdroj: německá národní doporučení pro hypertenzi, kapitola 3'
+  ],
+  'Für eine 7-Tage-Orientierung bitte ein Profil auswählen.': [
+    'Select a profile for 7-day guidance.',
+    'Choisissez un profil pour le repère sur 7 jours.',
+    'Seleziona un profilo per l’orientamento di 7 giorni.',
+    'Elige un perfil para la orientación de 7 días.',
+    'Pro sedmidenní orientační údaj vyberte profil.'
+  ],
+  'Orientierung · keine Diagnose oder Therapieempfehlung': [
+    'Guidance · not a diagnosis or treatment advice',
+    'Repère · ni diagnostic ni conseil thérapeutique',
+    'Orientamento · non è diagnosi né consiglio terapeutico',
+    'Orientación · no es diagnóstico ni consejo terapéutico',
+    'Orientační údaj · ne diagnóza ani doporučení léčby'
+  ],
   'Dein Überblick.': ['Your overview.','Votre aperçu.','La tua panoramica.','Tu resumen.','Váš přehled.'],
   'Durchschnitte und Trends auf Basis deiner gespeicherten Werte.': ['Averages and trends based on your saved readings.','Moyennes et tendances calculées à partir de vos mesures.','Medie e tendenze basate sulle tue misurazioni salvate.','Medias y tendencias basadas en tus mediciones guardadas.','Průměry a trendy na základě uložených hodnot.'],
   'Zeitraum': ['Period','Période','Periodo','Periodo','Období'],
@@ -174,6 +246,35 @@ const messages: Record<string, readonly [string,string,string,string,string]> = 
   'JSON-Backup': ['JSON backup','Sauvegarde JSON','Backup JSON','Copia JSON','Záloha JSON'],
   'JSON-Backup importieren': ['Import JSON backup','Importer une sauvegarde JSON','Importa backup JSON','Importar copia JSON','Importovat zálohu JSON'],
   'JSON-Backup wählen': ['Choose JSON backup','Choisir une sauvegarde JSON','Scegli backup JSON','Elegir copia JSON','Vybrat zálohu JSON'],
+  'MedM BP CSV importieren': ['Import MedM BP CSV','Importer un CSV MedM BP','Importa CSV MedM BP','Importar CSV de MedM BP','Importovat CSV MedM BP'],
+  'Liest eine MedM-BP-CSV-Datei nur lokal ein. Wähle das persönliche Zielprofil; importierte Werte werden nicht automatisch an Health Connect gesendet. Datum und Uhrzeit gelten in der lokalen Zeitzone des Telefons.': [
+    'Reads a MedM BP CSV file locally only. Choose your personal destination profile; imported readings are not automatically sent to Health Connect. Date and time use the phone’s local time zone.',
+    'Lit un fichier CSV MedM BP uniquement sur cet appareil. Choisissez votre profil de destination ; les valeurs importées ne sont pas envoyées automatiquement à Health Connect. La date et l’heure utilisent le fuseau horaire local du téléphone.',
+    'Legge un file CSV MedM BP solo in locale. Scegli il profilo di destinazione; i valori importati non vengono inviati automaticamente a Health Connect. Data e ora usano il fuso orario locale del telefono.',
+    'Lee un archivo CSV de MedM BP solo en el dispositivo. Elige el perfil de destino; los valores importados no se envían automáticamente a Health Connect. La fecha y hora usan la zona horaria local del teléfono.',
+    'Soubor CSV MedM BP se načte pouze místně. Vyberte cílový osobní profil; importované hodnoty se automaticky neposílají do Health Connect. Datum a čas používají místní časové pásmo telefonu.'
+  ],
+  'Zielprofil für MedM-Import': ['Destination profile for MedM import','Profil de destination pour MedM','Profilo di destinazione per MedM','Perfil de destino para MedM','Cílový profil pro import MedM'],
+  'MedM-CSV-Datei wählen': ['Choose MedM CSV file','Choisir un fichier CSV MedM','Scegli file CSV MedM','Elegir archivo CSV de MedM','Vybrat soubor CSV MedM'],
+  'Zuerst ein Zielprofil auswählen.': ['Choose a destination profile first.','Choisissez d’abord un profil de destination.','Seleziona prima un profilo di destinazione.','Elige primero un perfil de destino.','Nejprve vyberte cílový profil.'],
+  'CSV-Datei ist zu groß.': ['CSV file is too large.','Le fichier CSV est trop volumineux.','Il file CSV è troppo grande.','El archivo CSV es demasiado grande.','Soubor CSV je příliš velký.'],
+  'MedM-BP-Import bestätigen': ['Confirm MedM BP import','Confirmer l’import MedM BP','Conferma importazione MedM BP','Confirmar importación de MedM BP','Potvrdit import MedM BP'],
+  '{count} MedM-Messungen in das ausgewählte Profil übernehmen? Bereits importierte Zeilen werden übersprungen.': [
+    'Import {count} MedM readings into the selected profile? Already imported rows will be skipped.',
+    'Importer {count} mesures MedM dans le profil choisi ? Les lignes déjà importées seront ignorées.',
+    'Importare {count} misurazioni MedM nel profilo scelto? Le righe già importate saranno saltate.',
+    '¿Importar {count} mediciones MedM al perfil elegido? Se omitirán las filas ya importadas.',
+    'Importovat {count} měření MedM do vybraného profilu? Již importované řádky se přeskočí.'
+  ],
+  'Importieren': ['Import','Importer','Importa','Importar','Importovat'],
+  'MedM-Messungen werden importiert …': ['Importing MedM readings …','Importation des mesures MedM…','Importazione delle misurazioni MedM…','Importando mediciones MedM…','Importuji měření MedM…'],
+  'MedM: {imported} importiert · {skipped} bereits vorhanden.': [
+    'MedM: {imported} imported · {skipped} already present.',
+    'MedM : {imported} importées · {skipped} déjà présentes.',
+    'MedM: {imported} importate · {skipped} già presenti.',
+    'MedM: {imported} importadas · {skipped} ya presentes.',
+    'MedM: importováno {imported} · již přítomno {skipped}.'
+  ],
   'Datenbank zurücksetzen': ['Reset database','Réinitialiser la base de données','Reimposta database','Restablecer base de datos','Resetovat databázi'],
   'Alle Daten löschen?': ['Delete all data?','Supprimer toutes les données ?','Eliminare tutti i dati?','¿Eliminar todos los datos?','Smazat všechna data?'],
   'Messungen, Geräte und Profile unwiderruflich entfernen.': ['Permanently remove measurements, devices and profiles.','Supprimer définitivement les mesures, appareils et profils.','Eliminare definitivamente misurazioni, dispositivi e profili.','Eliminar definitivamente mediciones, dispositivos y perfiles.','Trvale odstranit měření, zařízení a profily.'],
@@ -245,6 +346,13 @@ const messages: Record<string, readonly [string,string,string,string,string]> = 
   'Leseberechtigung erteilt.': ['Read access granted.','Accès en lecture accordé.','Accesso in lettura concesso.','Permiso de lectura concedido.','Oprávnění ke čtení uděleno.'],
   'Leseberechtigung nicht erteilt.': ['Read access not granted.','Accès en lecture refusé.','Accesso in lettura non concesso.','Permiso de lectura no concedido.','Oprávnění ke čtení nebylo uděleno.'],
   'Importiert: {imported} · übersprungen: {skipped}': ['Imported: {imported} · skipped: {skipped}','Importés : {imported} · ignorés : {skipped}','Importati: {imported} · saltati: {skipped}','Importados: {imported} · omitidos: {skipped}','Importováno: {imported} · přeskočeno: {skipped}'],
+  'Übersprungen: {own} eigene · {existing} bereits importierte · {invalid} ungültige Einträge.': [
+    'Skipped: {own} from this app · {existing} already imported · {invalid} invalid records.',
+    'Ignorés : {own} de cette application · {existing} déjà importés · {invalid} données invalides.',
+    'Saltati: {own} di questa app · {existing} già importati · {invalid} dati non validi.',
+    'Omitidos: {own} de esta app · {existing} ya importados · {invalid} registros no válidos.',
+    'Přeskočeno: {own} z této aplikace · {existing} již importovaných · {invalid} neplatných záznamů.'
+  ],
   'Installiere bzw. aktiviere Health Connect. Erteile dieser App Schreibrechte für Blutdruck und Puls. Prüfe in Samsung Health, ob „Health Connect“ als Datenquelle freigegeben ist.': ['Install or enable Health Connect. Give this app permission to write blood pressure and pulse. Check that Samsung Health allows Health Connect as a data source.','Installez ou activez Health Connect. Accordez à cette application l’accès en écriture pour la tension et le pouls. Vérifiez la source de données dans Samsung Health.','Installa o attiva Health Connect. Consenti a questa app di scrivere pressione e frequenza cardiaca. Controlla la fonte dati in Samsung Health.','Instala o activa Health Connect. Concede a esta app permisos para escribir presión y pulso. Comprueba la fuente de datos en Samsung Health.','Nainstalujte nebo aktivujte Health Connect. Povolte aplikaci zapisovat krevní tlak a tep. Zkontrolujte zdroj dat v Samsung Health.'],
   'Ein erfolgreicher Schreibvorgang bestätigt nur Health Connect, nicht die tatsächliche Anzeige in Samsung Health.': ['A successful write confirms Health Connect only, not that data appears in Samsung Health.','Une écriture réussie confirme uniquement Health Connect, pas l’affichage dans Samsung Health.','Una scrittura riuscita conferma solo Health Connect, non la visualizzazione in Samsung Health.','Una escritura correcta solo confirma Health Connect, no que aparezca en Samsung Health.','Úspěšný zápis potvrzuje pouze Health Connect, nikoli zobrazení v Samsung Health.'],
   'Schreibberechtigungen erteilt.': ['Write permissions granted.','Autorisations d’écriture accordées.','Autorizzazioni di scrittura concesse.','Permisos de escritura concedidos.','Oprávnění k zápisu udělena.'],

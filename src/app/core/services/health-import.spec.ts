@@ -27,13 +27,31 @@ describe('Health Connect blood-pressure import', () => {
       sample, {...sample,platformId:'self',sourceId:'de.whilecoffee.bpressurenewgenmedicalsamico'},
       {...sample,platformId:undefined}
     ]);
-    expect(await service.importRecent('profile-1')).toEqual({imported:1,skipped:2});
+    expect(await service.importRecent('profile-1')).toEqual({imported:1,skipped:2,own:1,existing:0,invalid:1});
     expect(measurements.add).toHaveBeenCalledWith(expect.objectContaining({
       source:'healthConnect',profileId:'profile-1',pulse:null,healthConnectBloodPressureId:'record-1'
     }));
     expect(repo.importedIdExists).toHaveBeenCalledTimes(1);
     repo.importedIdExists.mockResolvedValue(true);
-    expect(await service.importRecent('profile-1')).toEqual({imported:0,skipped:3});
+    expect(await service.importRecent('profile-1')).toEqual({imported:0,skipped:3,own:1,existing:1,invalid:1});
+  });
+  it('counts valid external records separately from already imported and own records', async () => {
+    const date = new Date(Date.now()-86400000).toISOString();
+    const sample: HealthSample = {dataType:'bloodPressure',value:128,unit:'mmHg',
+      systolic:128,diastolic:84,startDate:date,endDate:date,platformId:'external-1',
+      sourceId:'com.google.android.apps.fitness',sourceName:'Google Fit'};
+    const {service,repo,measurements} = harness([
+      sample, {...sample,platformId:'existing-1',sourceId:'com.samsung.android.app.shealth'},
+      {...sample,platformId:'own-1',sourceId:'de.whilecoffee.bpressurenewgenmedicalsamico'}
+    ]);
+    repo.importedIdExists.mockImplementation(async (id:string) => id === 'existing-1');
+    expect(await service.importRecent('profile-1')).toEqual({imported:1,skipped:2,own:1,existing:1,invalid:0});
+    expect(measurements.add).toHaveBeenCalledOnce();
+    expect(measurements.add).toHaveBeenCalledWith(expect.objectContaining({
+      source:'healthConnect',profileId:'profile-1',deviceName:'Google Fit',
+      systolic:128,diastolic:84,pulse:null,healthConnectBloodPressureId:'external-1'
+    }));
+    expect(repo.importedIdExists).toHaveBeenCalledTimes(2);
   });
   it('requires an explicitly chosen profile and read permission', async () => {
     const {service,health,measurements} = harness([]);

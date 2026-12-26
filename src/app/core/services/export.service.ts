@@ -76,7 +76,7 @@ export class ExportService {
           (m['source'] === 'healthConnect'
             ? (m['pulse'] !== null || typeof m['healthConnectBloodPressureId'] !== 'string' || !m['healthConnectBloodPressureId'])
             : (!Number.isInteger(m['pulse']) || Number(m['pulse']) < 20 || Number(m['pulse']) > 250 ||
-              (m['source'] !== 'BLE' && m['source'] !== 'manual')))) throw new Error('Ungültige Messung');
+               (m['source'] !== 'BLE' && m['source'] !== 'manual' && m['source'] !== 'medm')))) throw new Error('Ungültige Messung');
       return { ...(m as unknown as Measurement), bloodPressureSyncStatus:'disabled', heartRateSyncStatus:'disabled',
         healthConnectBloodPressureId:m['source'] === 'healthConnect' ? String(m['healthConnectBloodPressureId']) : null,
         healthConnectHeartRateId:null };

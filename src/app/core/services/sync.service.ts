@@ -18,7 +18,7 @@ export class SyncService {
     private readonly repo: MeasurementRepository, private readonly settings: SettingsService, private readonly diagnostic: DiagnosticService,
     private readonly activity: ActivityService, private readonly i18n: I18nService) {}
   async enqueue(measurement: Measurement): Promise<void> {
-    if (measurement.source === 'healthConnect') return;
+    if (measurement.source === 'healthConnect' || measurement.source === 'medm') return;
     if (!this.settings.value.healthEnabled || !this.settings.value.healthProfileId || measurement.profileId !== this.settings.value.healthProfileId) return;
     const db = await this.database.db();
     for (const kind of ['bloodPressure','heartRate'] as const) {
@@ -36,7 +36,7 @@ export class SyncService {
     if (!this.settings.value.healthEnabled || !this.settings.value.healthProfileId)
       return {processed:0,succeeded:0,failed:0,remaining:this.pending$.value,blocked:'disabled'};
     for (const measurement of await this.repo.all()) {
-      if (measurement.source === 'healthConnect') continue;
+      if (measurement.source === 'healthConnect' || measurement.source === 'medm') continue;
       if (measurement.profileId !== this.settings.value.healthProfileId) continue;
       const db = await this.database.db();
       for (const kind of ['bloodPressure','heartRate'] as const) {
@@ -71,7 +71,7 @@ export class SyncService {
         if (!this.settings.value.healthEnabled) break;
         const id = String(row['measurementId']), kind = String(row['kind']) as 'bloodPressure' | 'heartRate';
         const measurement = await this.repo.get(id);
-        if (!measurement || measurement.source === 'healthConnect' || measurement.profileId !== this.settings.value.healthProfileId) {
+        if (!measurement || measurement.source === 'healthConnect' || measurement.source === 'medm' || measurement.profileId !== this.settings.value.healthProfileId) {
           await db.run('DELETE FROM sync_queue WHERE measurementId=? AND kind=?',[id,kind]);
           processed++; task.update(this.i18n.t('Health Connect: Messungen übertragen …'),processed,entries.length);
           continue;

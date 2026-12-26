@@ -5,6 +5,7 @@ import { Period } from '../../core/models/settings.model';
 import { MeasurementService } from '../../core/services/measurement.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { StatisticsService, Summary } from '../../core/services/statistics.service';
+import { HomeBloodPressureService, HomeBloodPressureAssessment } from '../../core/services/home-blood-pressure.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { RefresherCustomEvent } from '@ionic/angular';
 import { ActivityService } from '../../core/services/activity.service';
@@ -20,7 +21,7 @@ export class StatisticsPage implements OnDestroy {
     {value:'30d',label:'30 Tage'}, {value:'90d',label:'90 Tage'}, {value:'all',label:'Gesamt'}, {value:'custom',label:'Benutzerdefiniert'}
   ];
   constructor(readonly measurements: MeasurementService, private readonly settings: SettingsService, private readonly statistics: StatisticsService,
-    readonly i18n: I18nService, private readonly activity: ActivityService) {}
+    readonly i18n: I18nService, private readonly activity: ActivityService, private readonly homePressure: HomeBloodPressureService) {}
   async ionViewWillEnter(): Promise<void> {
     this.period = this.settings.value.period;
     try { await this.activity.track(this.i18n.t('Auswertung wird geladen …'),()=>this.measurements.refresh()); } catch { /* browser */ }
@@ -37,6 +38,10 @@ export class StatisticsPage implements OnDestroy {
     return [...new Map(this.measurements.measurements$.value.filter(m=>m.deviceId).map(m=>[m.deviceId!,{id:m.deviceId!,name:m.deviceName ?? m.deviceId!}])).values()];
   }
   get profiles(): string[] { return [...new Set(this.measurements.measurements$.value.map(m=>m.profileId).filter((id):id is string=>Boolean(id)))]; }
+  get homeAssessment(): HomeBloodPressureAssessment | null {
+    if (!this.profileId) return null;
+    return this.homePressure.assess(this.measurements.measurements$.value.filter(m => !this.deviceId || m.deviceId === this.deviceId),this.profileId);
+  }
   summary(field: 'systolic' | 'diastolic' | 'pulse'): Summary | null {
     return this.statistics.summarize(this.selected.map(m => m[field]).filter((value):value is number=>value !== null));
   }

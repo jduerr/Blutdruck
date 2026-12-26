@@ -1,7 +1,84 @@
-<ion-header><ion-toolbar><ion-buttons slot="start"><ion-back-button defaultHref="/tabs/history"></ion-back-button></ion-buttons><ion-title>{{'Messung' | t}}</ion-title></ion-toolbar></ion-header>
-<ion-content><ion-refresher slot="fixed" (ionRefresh)="refresh($event)"><ion-refresher-content></ion-refresher-content></ion-refresher><div class="page-wrap" *ngIf="measurement() as m"><ion-card><ion-card-header><ion-card-title>{{m.systolic}} / {{m.diastolic}} mmHg</ion-card-title><ion-card-subtitle>{{'Puls' | t}} {{m.pulse ?? '–'}}<span *ngIf="m.pulse !== null"> /min</span> · {{m.timestamp | measurementDate}}</ion-card-subtitle></ion-card-header>
-  <ion-card-content><p>{{'Quelle' | t}}: {{m.source === 'healthConnect' ? 'Health Connect' : m.source === 'BLE' ? 'Bluetooth' : ('Manuell' | t)}}</p><p>{{'Gerät' | t}}: {{m.deviceName || '–'}} · ID: {{m.deviceId || '–'}}</p><p>{{'Profil' | t}}: {{m.profileId || ('Nicht zugeordnet' | t)}}</p>
-  <p>{{'Empfangen' | t}}: {{m.receivedAt | measurementDate}}</p><p>{{'Rohdaten' | t}}: {{m.rawHex || '–'}}</p><p>{{'Unbekannte Felder' | t}}: {{m.header ?? '–'}} / {{m.unknownValue ?? '–'}}</p>
-  <p>Health Connect: {{'Blutdruck' | t}} {{syncStatus(m.bloodPressureSyncStatus)}}, {{'Puls' | t}} {{syncStatus(m.heartRateSyncStatus)}}</p>
-  <ion-textarea [label]="'Notiz' | t" labelPlacement="stacked" [(ngModel)]="note"></ion-textarea><ion-button (click)="save()">{{'Notiz speichern' | t}}</ion-button>
-  <ion-button color="danger" fill="outline" (click)="remove()">{{'Löschen' | t}}</ion-button></ion-card-content></ion-card></div></ion-content>
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/history"></ion-back-button></ion-buttons>
+    <ion-title>{{'Messung' | t}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+  <div class="page-wrap detail-page">
+    <div *ngIf="loading()" class="empty-panel" role="status">{{'Messung wird geladen …' | t}}</div>
+    <div *ngIf="!loading() && !measurement()" class="empty-panel" role="status">
+      <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+      <p>{{(loadFailed() ? 'Messung konnte nicht geladen werden.' : 'Messung nicht gefunden.') | t}}</p>
+    </div>
+
+    <ng-container *ngIf="measurement() as m">
+      <div class="page-intro">
+        <span class="eyebrow">{{'Messungsdetails' | t}}</span>
+        <h1>{{m.timestamp | measurementDate}}</h1>
+        <p>{{m.source === 'healthConnect' ? 'Health Connect' : m.source === 'medm' ? 'MedM BP' : m.source === 'BLE' ? ('Bluetooth' | t) : ('Manuelle Erfassung' | t)}}</p>
+      </div>
+
+      <ion-card class="values-card">
+        <ion-card-content>
+          <div class="values-header">
+            <span class="eyebrow">{{'Blutdruck' | t}}</span>
+            <ion-icon name="pulse-outline" aria-hidden="true"></ion-icon>
+          </div>
+          <div class="values-grid">
+            <div class="metric metric-sys"><span class="metric-label">{{'Systolisch' | t}}</span><strong>{{m.systolic}}</strong><span class="metric-unit">mmHg</span></div>
+            <div class="metric metric-dia"><span class="metric-label">{{'Diastolisch' | t}}</span><strong>{{m.diastolic}}</strong><span class="metric-unit">mmHg</span></div>
+            <div class="metric metric-pulse"><span class="metric-label">{{'Puls' | t}}</span><strong>{{m.pulse ?? '–'}}</strong><span class="metric-unit">{{m.pulse === null ? ('Nicht vorhanden' | t) : '/min'}}</span></div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <h2 class="section-title">{{'Zur Messung' | t}}</h2>
+      <ion-card class="context-card">
+        <ion-card-content>
+          <div class="context-row">
+            <span class="context-icon"><ion-icon name="person-outline" aria-hidden="true"></ion-icon></span>
+            <div><span class="context-label">{{'Profil' | t}}</span><strong>{{profileName()}}</strong></div>
+          </div>
+          <div class="context-row">
+            <span class="context-icon"><ion-icon name="bluetooth-outline" aria-hidden="true"></ion-icon></span>
+            <div><span class="context-label">{{'Gerät' | t}}</span><strong>{{m.deviceName || (m.source === 'manual' ? ('Manuelle Erfassung' | t) : m.source === 'healthConnect' ? 'Health Connect' : '–')}}</strong></div>
+          </div>
+          <div class="context-row">
+            <span class="context-icon"><ion-icon name="swap-horizontal-outline" aria-hidden="true"></ion-icon></span>
+            <div><span class="context-label">{{'Quelle' | t}}</span><strong>{{m.source === 'healthConnect' ? 'Health Connect' : m.source === 'medm' ? 'MedM BP' : m.source === 'BLE' ? ('Bluetooth' | t) : ('Manuell' | t)}}</strong></div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <h2 class="section-title">{{'Notiz' | t}}</h2>
+      <ion-card class="note-card">
+        <ion-card-content>
+          <ion-textarea [label]="'Notiz' | t" labelPlacement="stacked" [placeholder]="'Optional eine Notiz ergänzen' | t" [autoGrow]="true" rows="3" [(ngModel)]="note"></ion-textarea>
+          <ion-button (click)="save()"><ion-icon slot="start" name="checkmark-outline" aria-hidden="true"></ion-icon>{{'Notiz speichern' | t}}</ion-button>
+        </ion-card-content>
+      </ion-card>
+
+      <details class="technical-panel">
+        <summary><ion-icon name="code-slash-outline" aria-hidden="true"></ion-icon>{{'Technische Details' | t}}<ion-icon class="chevron" name="chevron-down-outline" aria-hidden="true"></ion-icon></summary>
+        <div class="technical-content">
+          <p *ngIf="m.source === 'BLE'">{{'Die Rohdaten und unbekannten Felder werden zur Diagnose unverändert angezeigt.' | t}}</p>
+          <dl>
+            <div><dt>{{'Empfangen' | t}}</dt><dd>{{m.receivedAt | measurementDate}}</dd></div>
+            <div *ngIf="m.deviceId"><dt>{{'Geräte-ID' | t}}</dt><dd>{{m.deviceId}}</dd></div>
+            <div *ngIf="m.source === 'BLE'"><dt>{{'Rohdaten' | t}}</dt><dd>{{m.rawHex || '–'}}</dd></div>
+            <div *ngIf="m.source === 'BLE'"><dt>{{'Unbekannte Felder' | t}}</dt><dd>{{m.header ?? '–'}} / {{m.unknownValue ?? '–'}}</dd></div>
+            <ng-container *ngIf="m.source === 'BLE' || m.source === 'manual'">
+              <div><dt>Health Connect · {{'Blutdruck' | t}}</dt><dd>{{syncStatus(m.bloodPressureSyncStatus)}}</dd></div>
+              <div><dt>Health Connect · {{'Puls' | t}}</dt><dd>{{syncStatus(m.heartRateSyncStatus)}}</dd></div>
+            </ng-container>
+          </dl>
+        </div>
+      </details>
+
+      <ion-button class="delete-button" color="danger" fill="outline" (click)="remove()"><ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>{{'Messung löschen' | t}}</ion-button>
+    </ng-container>
+  </div>
+</ion-content>

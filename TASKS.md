@@ -78,3 +78,31 @@ Quelle: `PROJECT_SPEC.md`. `[x]` bedeutet implementiert und geprüft; technische
 - [x] Asynchron geladenen Datensatz der Detailseite als Angular-Signal bereitgestellt, damit die Ansicht beim ersten Öffnen aktualisiert wird, ohne Pull-to-refresh.
 - [x] Regressionstest für erstes und erneutes Betreten der Detailseite ergänzt; TypeScript, 32 Unit-Tests, Produktionsbuild, Android-/iOS-Capacitor-Sync und Android-Debug-Build bestehen.
 - [ ] Anzeige auf einem realen Android-/iOS-Gerät nach Installation prüfen; der Test simuliert den asynchronen Repository-Aufruf, nicht die native SQLite-Bridge.
+
+## Erweiterung: Messungsdetail gestalten
+
+- [x] Detailseite an die vorhandene App-Gestaltung angepasst: farblich getrennte SYS-/DIA-/Puls-Werte, lesbare Kontextkarte für Profil/Gerät/Quelle, eigene Notizkarte und ausklappbare Rohdaten/Sync-Diagnose statt fortlaufender Datenbankfelder. Keine medizinische Einstufung ergänzt.
+- [x] Profilnamen aus dem lokalen Repository angezeigt (bei fehlendem Profilnamen die vorhandene ID, bei fehlender Zuordnung „Nicht zugeordnet“); Lade-, Nicht-gefunden- und Fehlerzustände ergänzt. Neue Texte in allen sechs App-Sprachen hinterlegt.
+- [x] TypeScript, 33 Unit-Tests, Produktionsbuild, Android-Capacitor-Sync und Android-Debug-Build erfolgreich.
+- [ ] Layout und Notizfunktion auf realem Gerät prüfen; der Debug-Build mit der neuen Detailansicht wurde am 26.12. per `adb install -r` installiert, eine visuelle Rückmeldung steht noch aus.
+
+## Health-Connect-Import: Übersprungene Einträge nachvollziehbar machen
+
+- [x] Importzähler nach eigenen, bereits importierten und ungültigen Health-Connect-Records getrennt; die Oberfläche zeigt nur aggregierte Zahlen, keine persönlichen Werte oder Quellen-IDs. Ein Test prüft den Import eines externen Blutdruck-Records neben einem bereits importierten und einem eigenen Record.
+- [x] TypeScript, 34 Unit-Tests, Produktionsbuild, Android-Capacitor-Sync und Android-Debug-Build geprüft.
+- [ ] Die Ursache für „Importiert: 0 · übersprungen: 7“ lässt sich ohne die neuen Zähler auf dem realen Gerät nicht sicher bestimmen. Der Debug-Build mit Aufschlüsselung wurde am 26.12. installiert; ein erneuter Import und die Rückmeldung zu den Zählern stehen aus.
+
+## Erweiterung: 7-Tage-Heimmittel als Orientierung
+
+- [x] Nach ausdrücklicher Nutzerfreigabe `PROJECT_SPEC.md` um eine eng begrenzte, quellenbasierte Orientierung ergänzt: NVL Hypertonie, Kapitel 3, Heimmittel-Referenz 135/85 mmHg. Keine Einordnung einzelner Messungen, keine Diagnose oder Therapieempfehlung.
+- [x] `HomeBloodPressureService` berechnet pro zugeordnetem Profil aus BLE-Werten nur dann ein Mittel, wenn an sieben aufeinanderfolgenden Kalendertagen jeweils mindestens zwei Morgen- und zwei Abendwerte vorliegen; keine Mischung von Profilen, manuellen oder importierten Werten.
+- [x] Auswertung zeigt den Chip „Ab/Unter 135/85“ samt Zeitraum, Bedingungen und Quelle nur bei ausgewähltem Profil; `ReportService` fügt für geeignete Profile eine Orientierungsseite zum PDF hinzu. Kein Wert wird persistiert oder an Health Connect gesendet.
+- [x] TypeScript, 38 Unit-Tests, Produktionsbuild, Android-Capacitor-Sync und Android-Debug-Build bestanden. Text und gerenderte PDF-Seite mit synthetischer 7-Tage-Messreihe geprüft.
+- [ ] Messbedingungen und BLE-Werte sind nicht medizinisch verifiziert; Anzeige auf Android/iOS und PDF-Ansicht auf realem Gerät noch prüfen. Das Telefon war am 26.12. beim Installationsversuch nicht mehr über ADB erreichbar; kein neuer Build auf dem Gerät installiert.
+
+## Erweiterung: MedM-BP-CSV lokal importieren
+
+- [x] Vom Nutzer bereitgestellte MedM-BP-CSV nur lokal auf Header, Kodierung und Feldformate geprüft; Datei und persönliche Messwerte nicht in das Repository oder synthetische Tests übernommen.
+- [x] Separater Import unter Einstellungen mit expliziter Profilwahl, Vorschau/Bestätigung, Validierung aller Zeilen, SQLite-Transaktion und deterministischer Deduplizierung. MedM-Quelle und Metadaten werden kenntlich; externe Messungen bleiben aus Health-Connect-Export und BLE-Heimmittel-Orientierung ausgeschlossen.
+- [x] TypeScript, 43 Unit-Tests, Produktionsbuild, Android-Capacitor-Sync und Android-Debug-Build bestanden; `git diff --check` geprüft. Die acht Zeilen der bereitgestellten Datei wurden ausschließlich lokal auf das erwartete Format und technische Wertebereiche geprüft, ohne persönliche Werte zu protokollieren.
+- [ ] Auswahl und Import der Originaldatei sowie Historie/Export auf einem realen Android-Gerät prüfen; noch kein Gerätetest des MedM-Imports.

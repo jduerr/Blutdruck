@@ -1,12 +1,30 @@
 <ion-header><ion-toolbar><ion-title>{{'Auswertung' | t}}</ion-title></ion-toolbar></ion-header>
 <ion-content><ion-refresher slot="fixed" (ionRefresh)="refresh($event)"><ion-refresher-content></ion-refresher-content></ion-refresher><div class="page-wrap">
-  <div class="page-intro"><span class="eyebrow">{{'Verstehen, nicht bewerten' | t}}</span><h1>{{'Dein Überblick.' | t}}</h1><p>{{'Durchschnitte und Trends auf Basis deiner gespeicherten Werte.' | t}}</p></div>
+  <div class="page-intro"><span class="eyebrow">{{'Orientierung statt Diagnose' | t}}</span><h1>{{'Dein Überblick.' | t}}</h1><p>{{'Durchschnitte und Trends auf Basis deiner gespeicherten Werte.' | t}}</p></div>
   <div class="glass-panel filter-fields">
   <ion-item><ion-select [label]="'Zeitraum' | t" [cancelText]="'Abbrechen' | t" [(ngModel)]="period" (ionChange)="change()"><ion-select-option *ngFor="let p of periods" [value]="p.value">{{p.label | t}}</ion-select-option></ion-select></ion-item>
   <ion-item><ion-select [label]="'Gerät' | t" [cancelText]="'Abbrechen' | t" [(ngModel)]="deviceId" (ionChange)="change()"><ion-select-option value="">{{'Alle Geräte' | t}}</ion-select-option><ion-select-option *ngFor="let d of devices" [value]="d.id">{{d.name}}</ion-select-option></ion-select></ion-item>
   <ion-item><ion-select [label]="'Profil' | t" [cancelText]="'Abbrechen' | t" [(ngModel)]="profileId" (ionChange)="change()"><ion-select-option value="">{{'Alle Profile' | t}}</ion-select-option><ion-select-option *ngFor="let id of profiles" [value]="id">{{id}}</ion-select-option></ion-select></ion-item>
   <div *ngIf="period === 'custom'"><ion-item><ion-input type="date" [label]="'Von' | t" [(ngModel)]="from" (ionChange)="change()"></ion-input></ion-item><ion-item><ion-input type="date" [label]="'Bis' | t" [(ngModel)]="to" (ionChange)="change()"></ion-input></ion-item></div>
   </div>
+  <ion-card class="home-orientation" *ngIf="profileId">
+    <ion-card-content>
+      <span class="eyebrow">{{'7-Tage-Heimmittel · Orientierung' | t}}</span>
+      <ng-container *ngIf="homeAssessment as assessment; else noHomeAssessment">
+        <div class="home-result">
+          <strong>{{assessment.systolic | number:'1.1-1':i18n.locale}} / {{assessment.diastolic | number:'1.1-1':i18n.locale}} mmHg</strong>
+          <ion-chip [class.above-reference]="assessment.range === 'atOrAboveReference'">
+            {{(assessment.range === 'atOrAboveReference' ? 'Ab 135/85' : 'Unter 135/85') | t}}
+          </ion-chip>
+        </div>
+        <p>{{assessment.start | measurementDate:false}} – {{assessment.end | measurementDate:false}} · {{assessment.count}} {{'Messungen' | t}}</p>
+      </ng-container>
+      <ng-template #noHomeAssessment><p>{{'Für diese Orientierung fehlen sieben aufeinanderfolgende Tage mit jeweils zwei Bluetooth-Messungen vor 12 Uhr und zwei ab 18 Uhr.' | t}}</p></ng-template>
+      <p class="orientation-note">{{'Ab 135/85 bedeutet: Mindestens einer der beiden Mittelwerte erreicht den Referenzwert. Nur Richtwert für Heimmessungen, keine Diagnose. Messbedingungen und Gerätewerte werden nicht medizinisch geprüft. Manuelle, importierte und unzugeordnete Messungen bleiben unberücksichtigt.' | t}}</p>
+      <a href="https://www.nvl-programm.de/themen/hypertonie/version-1/kapitel-3" target="_blank" rel="noopener noreferrer">{{'Quelle: Nationale VersorgungsLeitlinie Hypertonie, Kapitel 3' | t}}</a>
+    </ion-card-content>
+  </ion-card>
+  <div class="orientation-hint" *ngIf="!profileId && (measurements.measurements$ | async)?.length">{{'Für eine 7-Tage-Orientierung bitte ein Profil auswählen.' | t}}</div>
   <div *ngIf="!selected.length" class="empty-panel"><ion-icon name="stats-chart-outline" aria-hidden="true"></ion-icon><p>{{'Keine Messungen im ausgewählten Zeitraum.' | t}}</p></div>
   <h2 class="section-title" *ngIf="selected.length">{{'Kennzahlen' | t}}</h2>
   <div class="stats-grid" *ngIf="selected.length">
